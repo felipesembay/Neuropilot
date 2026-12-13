@@ -30,3 +30,9 @@ checkpoints/
 # IDE
 .vscode/
 .idea/
+
+# Dataset Explorer
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/

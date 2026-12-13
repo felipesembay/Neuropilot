@@ -1,0 +1,9 @@
+{
+  "countdown_s": 5,
+  "duration_s": 60,
+  "capture": { "window_name": "FPV drone simulator" },
+  "video": { "target_fps": 60, "encoder": "h264_nvenc", "preset": "p2", "tune": "ll", "cq": 21 },
+  "controller": { "snapshot_hz": 120, "queue_maxsize": 16384, "max_critical_records": 256, "feedback_queue_maxsize": 4096 },
+  "clock": { "sample_hz": 1.0 },
+  "storage": { "sessions_root": "data/sessions", "min_free_start_gib": 10.0, "min_free_stop_gib": 5.0, "estimated_mb_per_min": 350.0, "parquet_batch_size": 2048 }
+}

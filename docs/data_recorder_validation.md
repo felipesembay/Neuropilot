@@ -780,3 +780,19 @@ I1 a I5 concluídos; 169/169 testes; sete achados da auditoria independente corr
 - Revisão semântica das demonstrações.
 - Limitação conhecida da latência física.
 - Uso obrigatório dos mecanismos oficiais de elegibilidade pelos futuros consumidores do dataset.
+
+## Parada pelo operador e trava compartilhada (E4-I1.1, 2026-12-13)
+
+Alteração autorizada do recorder. Schema e critérios de qualidade inalterados. Substitui, para gravações sem duração, a orientação do I4-C de usar `--duration` para obter sessões completas.
+
+| Encerramento | `stop_reason` | Estado |
+|---|---|---|
+| Duração atingida | `duration_reached` | Segue a validação |
+| SIGUSR1 | `operator_stop` | Segue a validação |
+| SIGINT, SIGTERM | `signal` | `interrupted` |
+
+- SIGUSR1 só é atendido depois do primeiro frame e após as verificações de falha e disco. Sinais repetidos são ignorados; na contagem regressiva, cancela sem gravar. SIGINT tem precedência sobre SIGUSR1.
+- Sessão curta demais ou sem eventos de controle continua reprovada pelo validador.
+- `record` adquire `flock` em `data/.recorder.lock` (módulo `lock.py`); o dashboard não adquire a mesma trava, apenas consulta. `NEUROPILOT_RECORDER_LOCK` troca o caminho e serve para os testes.
+
+Verificação: `tests/test_operator_stop.py` e `tests/explorer/test_management.py`; suíte com 199 testes aprovada. O responsável testou a gravação real pelo dashboard e aprovou o incremento.

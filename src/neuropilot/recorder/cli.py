@@ -26,6 +26,7 @@ from neuropilot.recorder.config import (
     WindowRegion,
 )
 from neuropilot.recorder.controller import ControllerError, discover_physical_controller
+from neuropilot.recorder.lock import RecorderBusy, recorder_lock
 from neuropilot.recorder.session import RecordingSession, SessionError, default_session_id
 from neuropilot.recorder.storage import (
     GIB,
@@ -167,24 +168,33 @@ def cmd_record(args) -> int:
         print(f"\n{signal.Signals(signum).name}: encerrando com segurança, aguarde...", flush=True)
         session.request_stop(signal.Signals(signum).name.lower())
 
-    previous = {s: signal.signal(s, on_signal) for s in (signal.SIGINT, signal.SIGTERM)}
-    try:
-        for remaining in range(countdown, 0, -1):
-            print(f"Gravação em {remaining} s (Ctrl+C cancela)", flush=True)
-            time.sleep(1)
-        session = RecordingSession(config, _region(args, capture))
-        print(
-            f"Gravando {config.session_id} "
-            f"({'até Ctrl+C' if config.duration_s is None else f'{config.duration_s} s'})...",
-            flush=True,
-        )
-        outcome = session.run()
-    except KeyboardInterrupt:
-        print("Cancelado antes de iniciar; nada foi gravado.")
-        return EXIT_BY_STATE[SessionState.INTERRUPTED]
-    finally:
-        for signum, handler in previous.items():
-            signal.signal(signum, handler)
+    def on_operator_stop(_signum, _frame):
+        if session is None:
+            raise KeyboardInterrupt
+        session.request_operator_stop()
+
+    with recorder_lock(config.session_id):
+        previous = {s: signal.signal(s, on_signal) for s in (signal.SIGINT, signal.SIGTERM)}
+        signal.signal(signal.SIGUSR1, on_operator_stop)
+        try:
+            for remaining in range(countdown, 0, -1):
+                print(f"Gravação em {remaining} s (Ctrl+C cancela)", flush=True)
+                time.sleep(1)
+            session = RecordingSession(config, _region(args, capture))
+            print(
+                f"Gravando {config.session_id} "
+                f"({'até Ctrl+C ou SIGUSR1' if config.duration_s is None else f'{config.duration_s} s'})...",
+                flush=True,
+            )
+            outcome = session.run()
+        except KeyboardInterrupt:
+            print("Cancelado antes de iniciar; nada foi gravado.")
+            return EXIT_BY_STATE[SessionState.INTERRUPTED]
+        finally:
+            for signum, handler in previous.items():
+                signal.signal(signum, handler)
+            # Um SIGUSR1 repetido após o fim não pode matar o processo (ação padrão).
+            signal.signal(signal.SIGUSR1, signal.SIG_IGN)
     print(f"Sessão: {outcome.session_dir}")
     print(f"Estado: {outcome.state.value} (encerramento: {outcome.stop_reason})")
     print(f"Elegível para treinamento: {'sim' if not outcome.rejection_reasons else 'não'}")
@@ -320,6 +330,6 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
         return args.handler(args)
-    except (CliError, SessionError, ValidationError, ControllerError, WindowDiscoveryError, StorageError, ValueError) as exc:
+    except (CliError, SessionError, ValidationError, ControllerError, WindowDiscoveryError, StorageError, RecorderBusy, ValueError) as exc:
         print(f"Erro: {exc}", file=sys.stderr)
         return EXIT_ERROR

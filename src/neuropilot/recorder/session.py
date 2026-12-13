@@ -224,10 +224,15 @@ class RecordingSession:
         self.failures: list[str] = []
         self.interruptions: list[str] = []
         self.rejections: list[str] = []
+        self.operator_stop = False
 
     def request_stop(self, signal_name: str) -> None:
         self.signal_name = self.signal_name or signal_name
         self.stop_event.set()
+
+    def request_operator_stop(self) -> None:
+        """Fim normal pedido pelo operador. Não interrompe: o laço o trata como a duração."""
+        self.operator_stop = True
 
     def _default_capture(self, paths: SessionPaths) -> VideoCapture:
         return VideoCapture(
@@ -406,6 +411,8 @@ class RecordingSession:
                 if free < self.config.storage.min_free_stop_gib * GIB:
                     self._note(self.interruptions, "disk_space_low")
                     return "disk_space_low"
+            if self.operator_stop and first_frame_at is not None:
+                return "operator_stop"
             duration = self.config.duration_s
             if duration is not None and first_frame_at is not None and now - first_frame_at >= duration:
                 return "duration_reached"

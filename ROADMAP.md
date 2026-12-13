@@ -14,6 +14,19 @@ Somente uma etapa ativa por vez. O responsável aprova cada gate com evidência 
 | 08 | Reinforcement Learning | Se autorizado, recompensa, término e reset comprovados; comparação com política supervisionada |
 | 09 | Avaliação adicional | Transfer Learning, MLOps e artigo somente se autorizados e úteis |
 
+## Situação em 2026-12-13
+
+| Etapa / incremento | Situação |
+|---|---|
+| 01, 02 | Concluídas |
+| 03 | Concluída, com ressalvas (v0.3.0) |
+| 04 · E4-I1 (catálogo) | Encerrado |
+| 04 · E4-I1.1 (gerenciamento, gravação, temas) | Aprovado pelo responsável após gravação real; encerrado |
+| 04 · E4-I2 em diante | Não iniciados; aguardam autorização |
+| 05 a 09 | Bloqueadas |
+
+O gate da etapa 04 continua pendente: exige reprodução sincronizada com os quatro eixos.
+
 ## Etapa 01 — tarefa inicial
 Auditoria somente leitura: listar ambientes Conda e venvs relevantes, versões Python, driver/GPU, FFmpeg/NVENC, bibliotecas existentes, sessão gráfica, controle físico, acesso a /dev/uinput e arquivos reaproveitáveis. Identificar o nome/versão do jogo alvo e forma de execução. Apresentar plano mínimo de ambiente exclusivo e aguardar autorização para alterações. Não instalar nada durante a auditoria.
 

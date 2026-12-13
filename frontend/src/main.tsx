@@ -5,6 +5,8 @@ import {
   columns, count, duration, filters, labels, selectRows, size,
   type Column, type Details, type Filters, type Session,
 } from './catalog'
+import { SessionActions, Theme } from './Controls'
+import { Recording } from './Recording'
 import './style.css'
 
 function useResource<T>(path: string | null, revision: number) {
@@ -13,7 +15,7 @@ function useResource<T>(path: string | null, revision: number) {
   useEffect(() => {
     if (path === null) return
     const controller = new AbortController()
-    fetch('/api/v1/sessions' + path, {signal: controller.signal, cache: 'no-store'})
+    fetch('/api/v1/' + path, {signal: controller.signal, cache: 'no-store'})
       .then(response => {
         if (!response.ok) throw new Error()
         return response.json()
@@ -95,7 +97,7 @@ function Totals({rows}: {rows: Session[]}) {
   </div>
 }
 
-function Browser({rows, revision}: {rows: Session[], revision: number}) {
+function Browser({rows, revision, source, update}: {rows: Session[], revision: number, source:string, update:()=>void}) {
   const [query,setQuery] = useState('')
   const [active,setActive] = useState<Filters>({})
   const [open,setOpen] = useState(false)
@@ -104,7 +106,7 @@ function Browser({rows, revision}: {rows: Session[], revision: number}) {
   const [selected,setSelected] = useState('')
   const matches = selectRows(rows, query, active, sort, descending)
   const current = matches.find(row => row.session_id === selected) ?? matches[0]
-  const details = useResource<Details>(current ? '/' + encodeURIComponent(current.session_id) : null, revision)
+  const details = useResource<Details>(current ? source + '/' + encodeURIComponent(current.session_id) : null, revision)
   const applied = Object.values(active).filter(Boolean).length
 
   function order(key: Column) {
@@ -151,7 +153,7 @@ function Browser({rows, revision}: {rows: Session[], revision: number}) {
             <thead><tr>{(Object.keys(columns) as Column[]).filter(key=>key!=='started_at').map(key=>
               <th key={key} aria-sort={sort===key ? (descending?'descending':'ascending'):'none'}>
                 <button onClick={() => order(key)}>{columns[key]} {sort===key && (descending?'↓':'↑')}</button>
-              </th>)}</tr></thead>
+              </th>)}<th>Ações</th></tr></thead>
             <tbody>{matches.map(row =>
               <tr key={row.session_id} className={row===current ? 'selected':''}
                 onClick={() => setSelected(row.session_id)}>
@@ -162,6 +164,7 @@ function Browser({rows, revision}: {rows: Session[], revision: number}) {
                 <td>{duration(row.duration_s)}</td><td>{count(row.frames)}</td><td>{size(row.storage_bytes)}</td>
                 <td><Status value={row.technical_status}/></td><td><Status value={row.semantic_review}/></td>
                 <td><Status value={row.eligible_for_training}/></td>
+                <SessionActions row={row} trash={source==='trash'} update={update}/>
               </tr>)}</tbody>
           </table>
         </div>
@@ -178,18 +181,24 @@ function Browser({rows, revision}: {rows: Session[], revision: number}) {
 
 function App() {
   const [revision, refresh] = useState(0)
-  const result = useResource<Session[]>('', revision)
+  const [trash, toggle] = useState(false)
+  const source = trash ? 'trash' : 'sessions'
+  const result = useResource<Session[]>(source, revision)
+  const update = () => refresh(n => n+1)
   return <>
     <header><div className="wrap flex items-center gap-3">
       <Brand/><b>NeuroPilot</b><span className="product">Dataset Explorer</span>
-      <span className="readonly flex items-center gap-2 ml-auto"><Icon name="lock" size={15}/>Somente leitura</span>
+      <Theme/>
+      <button className="flex items-center gap-2" onClick={()=>toggle(!trash)}>
+        <Icon name={trash?'layers':'trash'} size={16}/>{trash?'Catálogo':'Lixeira'}
+      </button>
     </div></header>
     <main className="wrap">
-      <div className="heading flex items-center justify-between">
-        <h1>Catálogo de sessões</h1>
-        <button onClick={() => refresh(n => n+1)}><Icon name="refresh" size={16}/>Atualizar</button>
+      <div className="heading flex flex-wrap gap-3 items-center justify-between">
+        <h1>{trash?'Lixeira':'Catálogo de sessões'}</h1>
+        <Recording update={update}/>
       </div>
-      {result?.data ? <Browser rows={result.data} revision={revision}/> :
+      {result?.data ? <Browser source={source} update={update} rows={result.data} revision={revision}/> :
         <div className="notice" role="status">{result?.error ? 'Falha ao carregar o catálogo. Tente atualizar.' : 'Carregando sessões…'}</div>}
     </main>
   </>

@@ -1,4 +1,5 @@
 const paths = {
+  trash: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
   lock: 'M6 10h12v10H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v2',
   refresh: 'M20 5v6h-6 M4 19v-6h6 M20 11A8 8 0 0 0 5 8 M4 13a8 8 0 0 0 15 3',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6',
@@ -22,7 +23,7 @@ export function Icon({name, size = 18}: {name: IconName, size?: number}) {
 }
 
 export function Brand() {
-  return <svg width="37" height="34" viewBox="0 0 38 34" fill="#54e3d2" aria-hidden="true">
+  return <svg width="37" height="34" viewBox="0 0 38 34" fill="var(--accent)" aria-hidden="true">
     <path d="M1 7 9 3l15 17L30 4h7L27 31h-5L9 16l-5 14H0l6-20Z"/>
     <path opacity=".6" d="M14 4h12l-4 9Z"/>
   </svg>

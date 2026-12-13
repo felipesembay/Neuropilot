@@ -75,11 +75,18 @@ export function duration(seconds: number | null) {
 }
 
 export const labels: Record<string, string> = {
+  cancelled: 'Cancelada', countdown: 'Contagem regressiva', starting: 'Iniciando',
   approved: 'Aprovada', rejected: 'Reprovada', pending: 'Pendente', unknown: 'Indisponível',
   completed: 'Concluída', interrupted: 'Interrompida', failed: 'Falhou', processing: 'Processando',
   recording: 'Gravando', validating: 'Validando', invalid_annotations: 'Anotações inválidas',
   true: 'Sim', false: 'Não',
   semantic_review_pending: 'Revisão semântica pendente',
+  interrupted_by_sigterm: 'Gravação interrompida pelo sistema',
+  disk_space_low: 'Espaço em disco abaixo do limite',
+  controller_disconnected: 'Controle desconectado',
+  video_capture_exited: 'A captura de vídeo encerrou inesperadamente',
+  video_no_first_frame: 'A captura não entregou o primeiro frame',
+  video_stalled: 'A captura de vídeo travou',
   frame_interval_p95_exceeded: 'Intervalo P95 acima do limite',
   frame_interval_p99_exceeded: 'Intervalo P99 acima do limite',
   local_fps_below_minimum: 'FPS local abaixo do mínimo',

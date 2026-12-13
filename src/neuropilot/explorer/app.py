@@ -12,6 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from neuropilot.recorder.config import StorageConfig
 from neuropilot.recorder.lock import busy
 
+from .replay_api import router
 from .catalog import discover, lookup
 from .contracts import Details, Session
 from .management import Action, Confirmation, Management, conflict
@@ -139,6 +140,7 @@ def create_app(root: Path | None = None) -> FastAPI:
         return recorder.status()
 
     api.include_router(writes)
+    api.include_router(router(storage))
     dist = PROJECT / "frontend" / "dist"
     if dist.is_dir():
         api.mount("/", StaticFiles(directory=dist, html=True))

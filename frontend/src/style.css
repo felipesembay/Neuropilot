@@ -186,3 +186,27 @@ dialog .screens button { height: auto; justify-content: flex-start; gap: 4px; mi
 @media(max-width:1400px) { th,td { padding-inline: 6px; } }
 @media(max-width:550px) { header .wrap { gap: 6px; } header b { font-size: 16px; } header select { padding: 0 5px; } }
 input::placeholder { color: var(--muted); opacity: 1; }
+.watch,.replay a {color:var(--accent);position:relative;font-weight:600}
+.detail-title .watch {float:right}
+.replay:fullscreen {background:var(--canvas);overflow:auto;padding:0 2vw}
+.replay canvas,.replay video {width:100%;aspect-ratio:16/9;background:black;object-fit:contain;max-height:calc(100vh - 305px)}
+.replay input {accent-color:var(--accent)}
+.replay input[type=number] {width:100px;background:var(--field);padding:6px;border-radius:5px;margin-right:6px}
+.replay .tools {padding-inline:0;margin-bottom:10px}
+.replay dl {gap:6px}
+.replay dl>div {flex-wrap:wrap;font-size:12px}
+.replay dd {font-family:monospace}
+.replay section {padding:14px}
+.sticks {display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:12px}
+.sticks svg {width:min(100%,135px);margin:auto}
+.sticks b {color:var(--accent)}
+.replay .muted {margin-top:10px}
+.replay aside {max-height:calc(100vh - 175px);overflow-y:auto}
+.replay:fullscreen aside {max-height:calc(100vh - 105px)}
+@media(max-width:1080px) {
+  .replay aside {order:1;max-height:none}
+  .replay .workspace>div {width:100%}
+}
+@media(max-width:650px) {
+  .replay canvas {max-height:none}
+}

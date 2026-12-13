@@ -1,3 +1,4 @@
+import { Replay } from "./Replay"
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Brand, Icon, Landscape, type IconName } from './Art'
@@ -34,7 +35,7 @@ function Status({value}: {value: string | boolean}) {
   return <span className={'status ' + code}>{labels[code] ?? code}</span>
 }
 
-function DetailsPanel({data}: {data: Details}) {
+function DetailsPanel({data,active}: {data: Details,active:boolean}) {
   const facts = [
     ['Gravação', labels[data.session_status] ?? data.session_status],
     ['Duração', duration(data.duration_s)],
@@ -55,6 +56,7 @@ function DetailsPanel({data}: {data: Details}) {
         <span className="version">{data.legacy && 'Legada · '}v{data.schema_version ?? '?'}</span>
       </div>
       <h2>{data.session_id}</h2>
+      {active && <a className="watch" href={"#replay/"+data.session_id}>▶ Replay</a>}
       <span className="date">{date(data.started_at)}</span>
     </div>
     <section>
@@ -161,7 +163,7 @@ function Browser({rows, revision, source, update}: {rows: Session[], revision: n
                   <Icon name="film" size={17}/>
                   <span>{row.session_id}<small>{date(row.started_at)}{row.legacy ? ' · Legada' : ''}</small></span>
                 </button></td>
-                <td>{duration(row.duration_s)}</td><td>{count(row.frames)}</td><td>{size(row.storage_bytes)}</td>
+                <td>{duration(row.duration_s)}{source==="sessions" && <a className="watch block" href={"#replay/"+row.session_id}>▶ Replay</a>}</td><td>{count(row.frames)}</td><td>{size(row.storage_bytes)}</td>
                 <td><Status value={row.technical_status}/></td><td><Status value={row.semantic_review}/></td>
                 <td><Status value={row.eligible_for_training}/></td>
                 <SessionActions row={row} trash={source==='trash'} update={update}/>
@@ -173,13 +175,16 @@ function Browser({rows, revision, source, update}: {rows: Session[], revision: n
         </div>}
         <footer>{matches.length} de {rows.length} sessões</footer>
       </article>
-      {current && (details?.data ? <DetailsPanel data={details.data}/> :
+      {current && (details?.data ? <DetailsPanel active={source==="sessions"} data={details.data}/> :
         <aside className="panel notice">{details?.error ? 'Detalhes indisponíveis. Atualize o catálogo.' : 'Carregando detalhes…'}</aside>)}
     </div>
   </>
 }
 
 function App() {
+  const [hash,setHash]=useState(location.hash)
+  useEffect(()=>{const change=()=>setHash(location.hash);window.addEventListener("hashchange",change);return ()=>window.removeEventListener("hashchange",change)},[])
+  const replay=/^#replay\/([A-Za-z0-9._-]+)$/.exec(hash)?.[1]
   const [revision, refresh] = useState(0)
   const [trash, toggle] = useState(false)
   const source = trash ? 'trash' : 'sessions'
@@ -189,18 +194,18 @@ function App() {
     <header><div className="wrap flex items-center gap-3">
       <Brand/><b>NeuroPilot</b><span className="product">Dataset Explorer</span>
       <Theme/>
-      <button className="flex items-center gap-2" onClick={()=>toggle(!trash)}>
+      <button hidden={!!replay} className="flex items-center gap-2" onClick={()=>toggle(!trash)}>
         <Icon name={trash?'layers':'trash'} size={16}/>{trash?'Catálogo':'Lixeira'}
       </button>
     </div></header>
-    <main className="wrap">
+    <main className="wrap">{replay?<Replay key={replay} name={replay}/>:<>
       <div className="heading flex flex-wrap gap-3 items-center justify-between">
         <h1>{trash?'Lixeira':'Catálogo de sessões'}</h1>
         <Recording update={update}/>
       </div>
       {result?.data ? <Browser source={source} update={update} rows={result.data} revision={revision}/> :
         <div className="notice" role="status">{result?.error ? 'Falha ao carregar o catálogo. Tente atualizar.' : 'Carregando sessões…'}</div>}
-    </main>
+    </>}</main>
   </>
 }
 

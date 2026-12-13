@@ -1,6 +1,6 @@
 # NeuroPilot Dataset Explorer — Etapa 04
 
-Planejamento aprovado. E4-I1 aprovado, inclusive visualmente. E4-I1.1 aprovado pelo responsável e encerrado em 2026-12-13. E4-I2 não iniciado. Cada incremento requer aceite explícito. O gate da etapa é a reprodução sincronizada das sessões reais com os quatro eixos e relatório de qualidade.
+Planejamento aprovado. E4-I1 aprovado, inclusive visualmente. E4-I1.1 aprovado pelo responsável e encerrado em 2026-12-13. E4-I2 autorizado para implementação, com gate pendente. Cada incremento requer aceite explícito. O gate da etapa é a reprodução sincronizada das sessões reais com os quatro eixos e relatório de qualidade.
 
 ## Arquitetura
 
@@ -50,6 +50,53 @@ Só sessões com estado terminal confirmado e arquivos regulares no formato plan
 ### E4-I2 — Replay
 
 Servir MP4 original por HTTP Range. Play, pausa, seek, velocidade e passo individual. Associar mediaTime aos PTS reais com a origem do vídeo verificada. Confirmar o frame por decodificação a partir do keyframe anterior com FFmpeg quando necessário. Evitar parser próprio sem necessidade demonstrada. Em ambiguidade indicar sincronização indisponível. Exibir frame_id, timestamps, delta, idade, validade, valores e dois joysticks. Conferir exatamente 100 frames por demonstração, incluindo extremos e seeks aleatórios, PTS e respectivos comandos.
+
+#### Plano técnico aprovado do E4-I2
+
+| Bloco | Entrega e dependências | Verificação |
+|---|---|---|
+| A | `replay.py` usa SessionPaths, schemas e conversão oficial de ticks para indexar PTS e consultar Parquet em páginas | IDs, origem, precisão, validade e causalidade |
+| B | `app.py` e `replay_api.py` servem o acervo ativo após A | Range, revisão dos arquivos e isolamento da raiz |
+| C | `main.tsx`, `Replay.tsx` e `style.css` abrem uma página por hash a partir do catálogo após B | Identidade visual, temas, player, painel responsivo e tela cheia |
+| D | `replay.ts` e coordenador em `Replay.tsx` associam cada apresentação ao índice de A no player de C | Descartar respostas obsoletas, verificar eixos e estados indisponíveis |
+| E | `frame_decoder.py` oferece inspeção individual após A e D | PNG em memória com PTS confirmado, navegação consecutiva e aleatória |
+| F | unittest, Vitest e Playwright no Chrome instalado | Regressão, demonstrações reais, desempenho e integridade |
+
+**Contrato de leitura.** Sob `/api/v1/sessions/{id}/replay`, GET de `manifest` fornece revisão, timebase, extremos em ns e contagem. Informar `revision` nas consultas seguintes. `video` aceita GET/HEAD e Range. `index?start=0` retorna blocos de até 32.768 PTS em ordem de frame_id contíguo. `samples?start=0&limit=512` retorna até 2.048 linhas e estado do feedback. `frames/{frame_id}/image` identifica a imagem em X-Frame-Id e X-Pts-Ns. Uma mudança na revisão exige reabertura. IDs e tempos int64 são strings decimais. Ausências permanecem null. Sem acesso à lixeira, revalidação com escrita ou promoção de elegibilidade.
+
+**Tempo e imagem.** Verificar a origem do contêiner, do stream e do primeiro PTS. Se indisponível ou não sustentada, permitir apenas vídeo sem associação. Localizar mediaTime por busca binária a cada requestVideoFrameCallback. Exigir erro de até 1 µs e estritamente inferior à metade da distância ao vizinho mais próximo. Conteúdo repetido pode ter PTS distintos. Comparar chaves das tabelas e exigir delta não positivo igual a action_ns menos capture_ns. O dataset determina os comandos. Consultar ações apenas para diagnóstico. Nunca estimar por FPS, interpolar ou completar alvos. A associação registrada não mede latência física.
+
+Usar o canvas para apresentar a imagem junto com os dados. Na inspeção, pausar, limpar dados, buscar a partir do keyframe anterior pelo demuxer FFmpeg e confirmar timebase e PTS com showinfo. Se necessário, tentar desde o início. Retomar pelo PTS selecionado e reconciliar o próximo callback. Invalidar a geração anterior em seeks e trocas de sessão. Cache limitado em RAM, sem proxies ou imagens persistentes.
+
+**Operação.** Espaço alterna reprodução, setas percorrem frames, Shift com setas salta cinco segundos, Home e End vão aos extremos. F abre tela cheia e Esc sai. Velocidades de 0,25× a 2×. Esquerda mostra yaw e throttle, direita mostra roll e pitch. Positivo para direita e para cima, throttle central em 0,5. Mostrar feedback bruto por feedback_timestamp_ns em [capture_ns atual, próxima captura), sem interpretar colisão. No último frame só é verificável a coincidência com o instante registrado. Distinguir ausência, comprometimento e indisponibilidade.
+
+**Validação.** Selecionar sessões aprovadas, irregulares e interrompidas do acervo vigente. Para cada uma comparar 100 imagens do canvas com hashes RGB de decodificação sequencial independente, incluindo extremos, passos, intervalos extremos e amostragem determinística. Conferir PTS, ação e quatro eixos. Em reprodução contínua reportar apresentações, associações, indisponibilidade por motivo e cobertura. Saltos de presentedFrames entram como indisponíveis. Descartes de getVideoPlaybackQuality são separados. A cobertura mede associações aceitas, sem provar identidade visual por si só. Exigir zero associações erradas.
+
+Metas propostas de abertura em 2 s, seek contínuo P95 de 500 ms, extração P95 de 800 ms, cache quente P95 de 50 ms e callback P95 de 4 ms. Cache backend de até 128 MiB e memória adicional de até 512 MiB em cada lado. Auditar com Claude origem, causalidade, identidade visual, concorrência, caminhos, subprocessos, limites de memória e orientação dos eixos.
+
+Para gerar referências temporárias, use na raiz uma pasta temporária e execute para cada sessão selecionada `.venv/bin/python -B tests/explorer/replay_reference.py data/sessions/ID > PASTA/ID.json`. Rode `REPLAY_REFERENCE=PASTA REPLAY_FULL=1 npm --prefix frontend run test:e2e -- replay.spec.ts --workers=1`. Essas variáveis habilitam verificações longas do acervo real.
+
+#### Evidências de reprodução contínua do E4-I2
+
+Medição local em Chrome com uma sessão por vez a 1×. O contador de apresentações soma callbacks e lacunas observadas em presentedFrames. Os descartes são lidos separadamente em droppedVideoFrames e não devem ser somados às apresentações para reconstruir o total do arquivo.
+
+| Sessão | Apresentações | Associadas | Sem callback | Cobertura | Descartes |
+|---|---:|---:|---:|---:|---:|
+| demo_002_freestyle | 18.008 | 17.909 | 99 | 99,45% | 102 |
+| demo_001_warehouse | 14.508 | 13.867 | 641 | 95,58% | 4.142 |
+| i5_e_interrupt | 1.416 | 1.405 | 11 | 99,22% | 11 |
+
+Em todos os casos o único motivo de indisponibilidade contabilizado foi ausência de callback. Conferência adicional de 37.434 linhas contra Parquet e de 100 frames por sessão por hash RGB do canvas contra decodificação sequencial. Esta última verifica o modo individual. A cobertura do modo contínuo não certifica pixel a pixel todos os frames mostrados. A aceitação da cobertura e a validação visual pelo responsável permanecem pendentes.
+
+No build final, nova conferência de 300 imagens em sequência, sem divergências. O P95 medido do preenchimento do campo até a confirmação do canvas no Playwright foi 820 ms em freestyle, 824 ms em warehouse e 824 ms em i5_e_interrupt. Esse tempo inclui a automação. Em warehouse, abertura de 363 ms e 237 callbacks conferidos após seeks nas cinco velocidades, com P95 de 9,4 ms por callback. Metas de latência de navegação e callback pendentes. A execução integral acima precedeu ajustes de proteção dos descritores, verificação de origem, tipagem e pré-carregamento. O orçamento de memória do navegador não foi validado.
+
+#### Auditoria independente do E4-I2 (2026-12-13)
+
+- Corrigido: no modo contínuo, o canvas podia receber um frame mais novo que o `mediaTime` usado para os comandos. O Replay agora deriva os dois do mesmo `VideoFrame`.
+- Corrigido: a desconexão do cliente não encerrava o FFmpeg, porque `is_disconnected()` não funciona sob o middleware HTTP.
+- Corrigido: falha transitória ao buscar amostras ficava em cache.
+- O P95 de callback de 9,4 ms vinha do Chrome headless sem GPU. Na RTX 4060, o `drawImage` teve P95 de 0,4 ms. Sem otimização.
+- 208 testes Python e 6 Vitest aprovados. Playwright: 10 aprovados e 8 ignorados (dependem de referência externa ou de sessões hoje na lixeira). Aceite do responsável pendente.
 
 ### E4-I3 — Timeline, qualidade e analytics
 

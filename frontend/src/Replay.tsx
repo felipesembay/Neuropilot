@@ -1,3 +1,4 @@
+import {Timeline} from './Timeline'
 import {flushSync} from 'react-dom'
 import {useEffect,useRef,useState} from 'react'
 import {STALE} from './Controls'
@@ -23,6 +24,7 @@ function clock(s:number) {
 export function Replay({name}:{name:string}){
   const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null)
   const commands=useRef<Command|null>(null)
+  const [timeline,connect]=useState<{pts:Float64Array,revision:string}>()
   const [details,setDetails]=useState<Details>()
   const [total,setTotal]=useState(0),[playing,setPlaying]=useState(false)
   const [view,setView]=useState<View>({id:-1}),[error,fail]=useState('')
@@ -173,6 +175,7 @@ export function Replay({name}:{name:string}){
       }
       if(signal.aborted)return
       if(pts[0]!==0||pts.some((t,i)=>i>0&&t<=pts[i-1]))throw Error('Origem ou PTS ambíguo')
+      connect({pts,revision})
       setTotal(pts.length);setEnd(pts[pts.length-1]/1e9)
       window.addEventListener('keydown',key)
       await go(0)
@@ -187,6 +190,7 @@ export function Replay({name}:{name:string}){
     <div className="heading flex items-center gap-4 flex-wrap">
       <a href="#">← Catálogo</a><h1>{name}</h1>
       {details && <span>Técnica · {labels[details.technical_status]}　 Revisão · {labels[details.semantic_review]}　 Elegível · {details.eligible_for_training?'Sim':'Não'}</span>}
+      <a href={"#analytics/"+name}>Analytics →</a>
       <button className="ml-auto" onClick={e=>document.fullscreenElement?document.exitFullscreen():e.currentTarget.closest('article')?.requestFullscreen()}>Tela cheia</button>
     </div>
     {error && <p role="alert">{error}</p>}
@@ -228,5 +232,6 @@ export function Replay({name}:{name:string}){
         </section>
       </aside>
     </div>
+    {timeline&&<Timeline {...timeline} name={name} frame={view.id} go={i=>commands.current?.go(i)}/>}
   </article>
 }

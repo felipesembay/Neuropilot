@@ -1,6 +1,6 @@
 # NeuroPilot Dataset Explorer — Etapa 04
 
-Planejamento aprovado. E4-I1 aprovado, inclusive visualmente. E4-I1.1 aprovado pelo responsável e encerrado em 2026-12-13. E4-I2 autorizado para implementação, com gate pendente. Cada incremento requer aceite explícito. O gate da etapa é a reprodução sincronizada das sessões reais com os quatro eixos e relatório de qualidade.
+Planejamento aprovado. E4-I1 aprovado, inclusive visualmente. E4-I1.1 aprovado pelo responsável e encerrado em 2026-12-13. E4-I2 tecnicamente aprovado com ressalvas de desempenho. E4-I3 autorizado, com validação humana pendente. Cada incremento requer aceite explícito. O gate da etapa é a reprodução sincronizada das sessões reais com os quatro eixos e relatório de qualidade.
 
 ## Arquitetura
 
@@ -103,6 +103,45 @@ No build final, nova conferência de 300 imagens em sequência, sem divergência
 uPlot, cursor sincronizado, zoom, seleção, quatro eixos, eventos, feedback, exclusões e irregularidades. Relatório oficial e diagnósticos de intervalos abaixo de 13 e 8 ms, distribuição, FPS máximo local e janelas degradadas. Preservar critérios oficiais. Force Feedback não comprova colisões ou intensidade. Comparar histogramas, percentis, centro, extremos, simultaneidade e cobertura. Centro do throttle corresponde a cerca de meia escala.
 
 Consolidar sessões, frames disponíveis, válidos, excluídos, candidatos e elegíveis, duração útil e distribuição agregada. Reproduzir métricas oficiais, degradação de warehouse e contagem dos candidatos I5.
+
+#### Plano aprovado e execução do E4-I3
+
+| Bloco | Escopo | Critério de aceite |
+|---|---|---|
+| A | `analytics.py` projeta as tabelas, cruza chaves e usa o parecer conservador do catálogo | Separar populações, conferir denominadores e estatísticas independentes |
+| B | `cadence.py` usa FrameTiming e NsHistogram do recorder | Reproduzir o relatório oficial e separar diagnósticos |
+| C | `timeline.py` e `analytics_api.py` fornecem séries, eventos e agregações consultivas | Preservar extremos, ordem e descontinuidades, conferir revisões |
+| D | `Timeline.tsx` sob o Replay, com zoom, deslocamento, inspeção e navegação | O cursor segue o ID publicado pelo Replay, preservando o mesmo VideoFrame para pixels e PTS |
+| E | `Analytics.tsx` e `analytics.ts` oferecem acervo, sessão e comparação | Mesmos filtros e fórmulas em todas as vistas, temas existentes |
+| F | unittest, Vitest e Playwright | Fixtures temporárias, integridade, medições, capturas e validação visual |
+
+**Dependência avaliada.** uPlot 1.6.32, MIT, módulo ESM para integração com Vite e React via referência DOM. Nenhuma dependência transitiva ou peer exigida. Registro npm consultado em 13/12/2026, sem avisos para a versão no endpoint de vulnerabilidades em lote. O pacote não foi instalado nem testado no build. A implementação usa SVG nativo com traçados memorizados e linhas de cursor independentes. Qualquer instalação exige autorização específica.
+
+**Consultas.** GET sob `/api/v1`. `sessions/{id}/timeline` recebe revisão obrigatória do Replay, índices inicial e final inclusivos e largura de 1 a 2.048. PTS, IDs e tempos absolutos são strings decimais. Os pontos vêm de buckets em PTS, com união ordenada de primeiro, último, mínimos e máximos dos quatro eixos por segmento. Uma ruptura divide os segmentos. Marcadores agrupam contagens por pixel e identificam o primeiro frame por categoria. Ao ampliar aparecem os eventos individuais. O tooltip usa `replay/samples` original e a navegação usa o índice e o seek existentes. O limite de 50 mil pontos com descontinuidades excessivas exige zoom. O feedback segue o contrato do Replay e sua limitação de 8.192 eventos por sessão. Ausência, captura comprometida e indisponibilidade são estados distintos. Não inferir colisões.
+
+`sessions/{id}/analytics`, `sessions/{id}/cadence`, `analytics/overview` e `analytics/compare?ids=A&ids=B` atendem a análise. Filtros estatísticos são `population=all|candidates|eligible`, `weighting=frame|time`, `center=0.05` e `saturation=0.025`. Leitura projetada em lotes de 2.048. Duas consultas pesadas simultâneas, cache LRU de respostas serializadas limitado a 64 MiB e 128 entradas, chaveado por revisões e parâmetros. Validar raiz ativa, identidade e revisão antes e depois, inclusive em cache. Sessões em andamento ficam fora do consolidado. Erros de dados aparecem como totais parciais. A lixeira não é consultada pela análise.
+
+**Populações e fórmulas.** Disponíveis contam frames. Validade temporal exige amostra causal utilizável. Excluídos contam intervalos confirmados aplicados em capture_ns, inclusive linhas inválidas. Candidatos são válidos fora de exclusões confirmadas. Elegíveis são os candidatos de sessões com aprovação técnica, revisão aprovada, elegibilidade oficial reconfirmada e sem legado. Uma sessão reprovada pode ter candidatos. Contabilizar ausências e jamais preencher eixos inválidos.
+
+- Peso 1 por frame válido ou quantidade de ns entre capturas consecutivas válidas da população, atribuída ao primeiro registro. Descartar limites de exclusão, lacunas, tempos não positivos e fronteiras de sessão. Sem duração presumida no último frame. A contribuição de uma sessão é seu peso dividido pelo peso total, indisponível se zero.
+- Média ponderada Σwx/Σw e desvio padrão populacional pela raiz do segundo momento menos média ao quadrado. Histogramas com 40 classes de mesma largura. Quantis P1, P5, P25, P50, P75, P95 e P99 por interpolação nas posições (Σw−1)p da distribuição conjunta. Acima de 4.096 valores distintos por eixo, arredondar para grade de 4.096 divisões apenas nos quantis e sinalizar aproximação.
+- Centro inclusivo para |x−c| ≤ 0,05A, com amplitude A=1 e c=0,5 no throttle, A=2 e c=0 nos demais. Saturação nos 2,5% de cada extremo. Direções abaixo/acima da banda e simultaneidade por máscara exclusiva dos eixos fora dela, com frequência Σw da classe / Σw. Limiares diagnósticos configuráveis. Variação média Σ|Δx|/pares e por segundo Σ|Δx|/ΣΔt, apenas entre pares válidos consecutivos sem exclusões confirmadas, regressões ou lacunas.
+- PTS e captura têm séries separadas. FPS efetivo (N−1)·10⁹/(último PTS−primeiro PTS). Janelas completas (t−1 s,t] a cada frame. Exibir mínimo oficial, máximo diagnóstico e janelas abaixo de 54 FPS. Contar intervalos positivos abaixo de 8 e 13 ms, acima de 20, 25 e 100 ms e rajadas de dois ou mais intervalos consecutivos positivos abaixo de 13 ms. Nenhuma alteração nos critérios oficiais ou atribuição causal à GPU. Delta e idade são por frame válido da população, independentemente da ponderação dos eixos.
+
+**Validação local.** A sessão ativa warehouse reproduziu P50/P95/P99 de 16,667/24,901/31,692 ms, mínimo local 29 FPS e global 59,999 FPS. O diagnóstico encontrou 1.182 intervalos abaixo de 8 ms e 2.174 abaixo de 13 ms, 374 rajadas e 1.220 janelas degradadas. As médias agregadas dos quatro eixos foram conferidas por leitura independente. Medições diretas dos handlers em CPU, sem rede nem pintura, com o índice PTS já disponível. P95 de 10 consultas frias de warehouse de 384 ms para a timeline e 739 ms para a análise individual. P95 de 20 janelas de 1.500 frames de 40,5 ms e 0,91 ms em cache. Visão global inicial de 1,82 s no acervo observado. RSS de pico de 109,3 MiB contra referência inicial de 72,9 MiB. Heap JS após coleta no Chrome a 600 px de largura, 3,1 MiB no catálogo, 3,3 MiB em Analytics e 3,9 a 5,1 MiB no Replay com zoom. Memória total do navegador, GPU e custo isolado do cursor não medidos.
+
+219 testes Python e 9 Vitest passaram. Playwright teve 12 aprovados, oito ignorados e um filtrado por acionar a contagem para gravação real. Na amostra contínua, 60 de 63 frames apresentados tiveram associação (95,24%), três ficaram sem callback. Os 275 arquivos inventariados preservaram seus SHA-256.
+
+Playwright em janela protegida por flock compartilhado, sem iniciar gravação. Três casos de imagens requerem REPLAY_REFERENCE, três integrais requerem REPLAY_FULL, um depende do trio histórico e outro de demo_001_warehouse. As sessões históricas ausentes não foram restauradas. Excluir o teste de contagem de gravação real quando a captura estiver proibida. Atualizar o inventário SHA-256 de acervo e lixeira antes e depois das verificações. [Timeline](explorer_timeline.png) · [Analytics](explorer_analytics.png).
+
+**Referência reservada à curadoria.** Na sessão `20261213-162128`, o último frame no simulador é 2516. O primeiro fora é 2517, PTS 41,950880 s, capture_ns 4235189442092. A fronteira preserva o inteiro decimal original para futura seleção [início, fim) em tempo monotônico. Sem gravação de anotações ou alteração dessa sessão.
+
+#### Auditoria independente do E4-I3 (2026-12-13)
+
+- Estatísticas, histogramas, combinações, variação, cadência, Δ e Force Feedback sem divergência contra cálculo independente nas 9 sessões. Lacunas, inválidos, exclusões e downsampling conferidos em 150 sessões sintéticas.
+- Corrigido: limite de centro ou saturação fora do intervalo exibia mensagem de acervo alterado.
+- 219 testes Python, 9 Vitest e 13 Playwright aprovados, 8 ignorados e o teste de gravação real excluído. Aceite do responsável pendente.
+- Para o E4-I4: a timeline não desenha exclusões nem seleciona intervalos, e o arraste já é usado para deslocar. Após anotar sem revalidar, a sessão sai dos totais como parcial.
 
 ### E4-I4 — Curadoria
 

@@ -1,3 +1,4 @@
+import { Analytics } from "./Analytics"
 import { Replay } from "./Replay"
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -58,6 +59,7 @@ function DetailsPanel({data,active}: {data: Details,active:boolean}) {
       <h2>{data.session_id}</h2>
       {active && <a className="watch" href={"#replay/"+data.session_id}>▶ Replay</a>}
       <span className="date">{date(data.started_at)}</span>
+      {active && <div><a className="watch" href={"#analytics/"+data.session_id}>Analytics →</a></div>}
     </div>
     <section>
       <dl>
@@ -185,20 +187,22 @@ function App() {
   const [hash,setHash]=useState(location.hash)
   useEffect(()=>{const change=()=>setHash(location.hash);window.addEventListener("hashchange",change);return ()=>window.removeEventListener("hashchange",change)},[])
   const replay=/^#replay\/([A-Za-z0-9._-]+)$/.exec(hash)?.[1]
+  const analytics=/^#analytics(?:\/([A-Za-z0-9._-]+))?$/.exec(hash)
   const [revision, refresh] = useState(0)
   const [trash, toggle] = useState(false)
-  const source = trash ? 'trash' : 'sessions'
+  const source = trash && !analytics ? 'trash' : 'sessions'
   const result = useResource<Session[]>(source, revision)
   const update = () => refresh(n => n+1)
   return <>
     <header><div className="wrap flex items-center gap-3">
       <Brand/><b>NeuroPilot</b><span className="product">Dataset Explorer</span>
       <Theme/>
-      <button hidden={!!replay} className="flex items-center gap-2" onClick={()=>toggle(!trash)}>
+      {!analytics && <a className="watch" href="#analytics">Analytics</a>}
+      <button hidden={!!replay || !!analytics} className="flex items-center gap-2" onClick={()=>toggle(!trash)}>
         <Icon name={trash?'layers':'trash'} size={16}/>{trash?'Catálogo':'Lixeira'}
       </button>
     </div></header>
-    <main className="wrap">{replay?<Replay key={replay} name={replay}/>:<>
+    <main className="wrap">{replay?<Replay key={replay} name={replay}/>:analytics?<Analytics key={hash} initial={analytics[1]??""} rows={result?.data??[]}/>:<>
       <div className="heading flex flex-wrap gap-3 items-center justify-between">
         <h1>{trash?'Lixeira':'Catálogo de sessões'}</h1>
         <Recording update={update}/>

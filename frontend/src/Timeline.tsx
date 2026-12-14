@@ -1,0 +1,115 @@
+import {memo,useEffect,useMemo,useRef,useState,type PointerEvent} from 'react'
+import {axes,fmt} from './analytics'
+import {boundary,frameAt,trace,windowAround,type Point,type WindowRange} from './timeline'
+import type {Sample} from './replay'
+
+type Result={points:Point[],markers:Record<string,[Record<string,number>,Record<string,string>]>,feedback:string}
+type Props={name:string,revision:string,pts:Float64Array,frame:number,go:(i:number)=>void}
+const flags:Record<string,string>={ff:'Force Feedback',invalid:'Inválidos',gap:'Lacunas',duplicate:'Repetidos',
+  lt8:'< 8 ms',lt13:'8 a <13 ms',gt20:'>20 a 25 ms',gt25:'> 25 ms'}
+const colors=['accent','danger','warning','violet','blue','blue','warning','danger']
+const Plot=memo(function Plot({data,left,span,width}:{data:Result,left:number,span:number,width:number}){
+  return <>
+    {axes.map((axis,i)=><svg key={axis} className={axis} viewBox="0 0 1000 50" preserveAspectRatio="none">
+      <path stroke="var(--border)" strokeDasharray="4 5" d="M0 25H1000"/>
+      <path d={trace(data.points,i,left,span)} stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
+    </svg>)}
+    <svg className="markers" viewBox={'0 0 '+width+' 80'} preserveAspectRatio="none">
+      {Object.keys(flags).map((key,j)=><path key={key} stroke={'var(--'+colors[j]+')'} strokeWidth={key==='ff'?4:1.6}
+        d={Object.entries(data.markers).filter(([,m])=>m[0][key]).map(([b])=>'M'+(+b+.5)+' '+(j*10+1)+'v8').join('')}/>)}
+    </svg>
+  </>
+})
+
+export function Timeline({name,revision,pts,frame,go}:Props){
+  const [range,setRange]=useState<WindowRange>([0,pts.length-1])
+  const [width,resize]=useState(800)
+  const [data,set]=useState<Result>()
+  const [error,fail]=useState(false)
+  const [hover,inspect]=useState<number>()
+  const [raw,show]=useState<Sample>()
+  const area=useRef<HTMLDivElement>(null)
+  const drag=useRef<{x:number,range:WindowRange}|undefined>(undefined)
+  const [start,end]=range
+  const left=pts[start],span=pts[end]-left
+  const base='/api/v1/sessions/'+encodeURIComponent(name)
+  const x=(i:number)=>(pts[i]-left)*100/(span||1)+'%'
+  const reset=()=>{inspect(undefined);show(undefined)}
+  useEffect(()=>{
+    const observer=new ResizeObserver(([entry])=>resize(Math.min(2048,Math.max(1,Math.round(entry.contentRect.width)))))
+    observer.observe(area.current!)
+    return ()=>observer.disconnect()
+  },[])
+  useEffect(()=>{
+    const ctl=new AbortController()
+    set(undefined);fail(false);reset()
+    const timer=setTimeout(()=>fetch(base+'/timeline?'+new URLSearchParams({revision,start:String(start),end:String(end),width:String(width)}),{signal:ctl.signal})
+      .then(r=>{if(!r.ok)throw Error();return r.json()})
+      .then(d=>{if(!ctl.signal.aborted&&d.revision===revision)set(d)})
+      .catch(()=>{if(!ctl.signal.aborted)fail(true)}),100)
+    return ()=>{clearTimeout(timer);ctl.abort()}
+  },[base,revision,start,end,width])
+  useEffect(()=>{
+    if(hover==null)return
+    const ctl=new AbortController()
+    const timer=setTimeout(()=>fetch(base+'/replay/samples?revision='+revision+'&start='+hover+'&limit=1',{signal:ctl.signal})
+      .then(r=>r.json()).then(d=>{if(!ctl.signal.aborted)show(d.rows[0])}).catch(()=>{}),45)
+    return ()=>{clearTimeout(timer);ctl.abort()}
+  },[hover,base,revision])
+  const totals=useMemo(()=>{
+    const counts:Record<string,number>={}
+    for(const [group] of Object.values(data?.markers??{}))
+      for(const [k,n] of Object.entries(group)) counts[k]=(counts[k]??0)+n
+    return counts
+  },[data])
+  function pointer(e:PointerEvent<HTMLDivElement>){
+    const box=e.currentTarget.getBoundingClientRect(),offset=(e.clientX-box.left)/box.width
+    const lane=Math.floor((e.clientY-box.top-200)/10)
+    const mark=data?.markers[Math.min(width-1,Math.floor(offset*width))]?.[1][Object.keys(flags)[lane]]
+    return mark==null?frameAt(pts,range,offset):Number(mark)
+  }
+  const tip=raw?.frame_id===String(hover)?raw:undefined
+  return <div className="timeline panel">
+    <div className="flex items-center flex-wrap gap-3"><h2>Timeline</h2>
+      <span className="timeline-muted">PTS {fmt(left/1e9,6)} – {fmt(pts[end]/1e9,6)} s</span>
+      <button className="ml-auto" onClick={()=>setRange(windowAround(pts,range,1,.5,-.7))}>←</button>
+      <button onClick={()=>setRange(windowAround(pts,range,1,.5,.7))}>→</button>
+      <button onClick={()=>setRange(windowAround(pts,range,2))}>−</button>
+      <button onClick={()=>setRange(windowAround(pts,range,.5,frame>=start&&frame<=end?(pts[frame]-left)/(span||1):.5))}>+</button>
+      <button onClick={()=>setRange([0,pts.length-1])}>Ajustar tudo</button>
+    </div>
+    <div className="track-grid">
+      <div>{axes.map(a=><div className={'lane '+a} key={a}>{a}<small>{a==='throttle'?'0 a 1':'−1 a 1'}</small></div>)}
+        <div className="timeline-muted">Eventos<br/>Cadência</div></div>
+      <div className="tracks" ref={area} onDoubleClick={e=>{
+        const box=e.currentTarget.getBoundingClientRect()
+        setRange(windowAround(pts,range,.5,(e.clientX-box.left)/box.width))
+      }}
+        onPointerDown={e=>{drag.current={x:e.clientX,range};e.currentTarget.setPointerCapture(e.pointerId)}}
+        onPointerMove={e=>{
+          if(drag.current && Math.abs(drag.current.x-e.clientX)>4){
+            setRange(windowAround(pts,drag.current.range,1,.5,(drag.current.x-e.clientX)/e.currentTarget.clientWidth))
+          }else inspect(pointer(e))
+        }}
+        onPointerUp={e=>{
+          if(drag.current&&Math.abs(drag.current.x-e.clientX)<=4)go(pointer(e))
+          drag.current=undefined
+        }}
+        onPointerCancel={()=>{drag.current=undefined;reset()}} onPointerLeave={reset}>
+        {data?<Plot data={data} left={left} span={span} width={width}/>:<div className="notice">{error?'Dados indisponíveis. Recarregue ou aproxime a janela.':'Carregando faixas…'}</div>}
+        {frame>=start&&frame<=end&&<i data-current={frame} className="play-line" style={{left:x(frame)}}/>}
+        {hover!=null&&<i className="inspect-line" style={{left:x(hover)}}/>}
+      </div>
+    </div>
+    <div className="timeline-scale">{[0,.25,.5,.75,1].map(q=><span key={q}>{fmt((left+span*q)/1e9,span<1e9?6:2)} s</span>)}</div>
+    <div className="flex flex-wrap gap-x-4 gap-y-1">
+      {Object.entries(flags).map(([key,label],i)=><span key={key} style={{color:'var(--'+colors[i]+')'}}>
+        {label} · {key==='ff'&&data?.feedback==='unavailable'?'indisponível':key==='ff'&&data?.feedback==='compromised'?'comprometido':data?fmt(totals[key]??0):'—'}</span>)}
+    </div>
+    <div role="tooltip" className="timeline-tip" data-capture={tip?boundary(tip).capture_ns:undefined}>
+      {hover==null?'Clique para navegar · Arraste para deslocar · Duplo clique para ampliar · Linha contínua indica o frame exibido':
+        <>Frame {hover} · PTS {String(pts[hover])} ns {tip&&<> · Captura {String(tip.capture_ns)} ns · {tip.valid?axes.map(k=>k+' '+String(tip[k])).join(' · '):tip.invalid_reason}
+          {tip.events.map(event=><div key={event.feedback_id}>FF {event.feedback_timestamp_ns} ns · tipo {event.event_type} · código {event.event_code} · valor {event.event_value}</div>)}</>}</>}
+    </div>
+  </div>
+}

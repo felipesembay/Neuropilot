@@ -2,11 +2,12 @@
 from collections import Counter
 from bisect import bisect_right
 
+from neuropilot.recorder import segments as seg
 from .analytics import records
 from .replay import AXES, feedback
 
 
-def reduce_points(source, left, right, width, events=()):
+def reduce_points(source, left, right, width, events=(), boundaries=frozenset()):
     points, markers = [], {}
     pending = {}
     times = sorted(int(e["feedback_timestamp_ns"]) for e in events)
@@ -32,8 +33,9 @@ def reduce_points(source, left, right, width, events=()):
 
     for f,r in source:
         t, i = f["pts_ns"], f["frame_id"]
+        cut = i in boundaries
         if previous and last_bucket >= 0:
-            attach(previous,last_bucket,f["capture_ns"])
+            attach(previous,last_bucket,previous["capture_ns"]+1 if cut else f["capture_ns"])
         if t < left:
             previous = f
             continue
@@ -43,7 +45,12 @@ def reduce_points(source, left, right, width, events=()):
         bucket = min(width-1,(t-left)*width//max(1,right-left))
         if bucket != last_bucket:
             emit()
-        if previous:
+        if cut:
+            mark(bucket,"cut",i)
+            emit()
+            if points and points[-1] is not None:
+                points.append(None)
+        elif previous:
             dt = t-previous["pts_ns"]
             kind = "lt8" if dt < 8_000_000 else "lt13" if dt < 13_000_000 else (
                 "gt25" if dt > 25_000_000 else "gt20" if dt > 20_000_000 else None)
@@ -83,5 +90,6 @@ def timeline(paths,revision,pts,start,end,width):
     except (ValueError,OSError,KeyError,TypeError):
         status,events = "unavailable",[]
     first = max(0,start-1)
-    result = reduce_points(records(paths,first,end-first+2),pts[start],pts[end],width,events)
+    result = reduce_points(records(paths,first,end-first+2),pts[start],pts[end],width,events,
+                           seg.starts(paths))
     return dict(result,feedback=status,revision=revision)

@@ -15,6 +15,7 @@ import sys
 import time
 
 from neuropilot.recorder.config import (
+    CURRENT_SCHEMAS,
     ClockSamplingConfig,
     ControllerConfig,
     RecorderConfig,
@@ -26,6 +27,7 @@ from neuropilot.recorder.config import (
     WindowRegion,
 )
 from neuropilot.recorder.controller import ControllerError, discover_physical_controller
+from neuropilot.recorder import session_guard as guard
 from neuropilot.recorder.lock import RecorderBusy, recorder_lock
 from neuropilot.recorder.session import RecordingSession, SessionError, default_session_id
 from neuropilot.recorder.storage import (
@@ -252,11 +254,35 @@ def _print_report(report: dict) -> None:
 def cmd_validate(args) -> int:
     """Anotações externas ou --output-dir não promovem a sessão; rejeição estrutural persiste."""
     session_dir = Path(args.session_dir)
-    report = validate_session(session_dir, annotations_path=args.annotations)
     paths = SessionPaths(session_dir)
-    # A decisão local é gravada antes de qualquer acesso ao destino externo.
-    publish_verdict(
-        session_dir, report, update_report=args.output_dir is None and args.annotations is None)
+    local = args.output_dir is None and args.annotations is None
+    try:
+        with guard.session_lock(session_dir) as fd, guard.validation_slot(session_dir):
+            if guard.stamp(session_dir / guard.CURATION) is not None:
+                raise CliError("Curadoria interrompida. Recupere pelo Explorer.")
+            writable = False
+            if paths.metadata.is_file():
+                try:
+                    meta = json.loads(paths.metadata.read_text(encoding="utf-8"))
+                    if isinstance(meta, dict) and meta.get("session_status") in (
+                            "recording", "processing", "validating"):
+                        raise CliError("Sessão ainda em andamento.")
+                    writable = local and isinstance(meta, dict) and meta.get("schema_version") in CURRENT_SCHEMAS
+                except ValueError:
+                    pass
+            if writable:
+                guard.begin(session_dir, fd, guard.VALIDATION)
+            original = guard.snapshot(session_dir)
+            external = guard.stamp(args.annotations) if args.annotations else None
+            report = validate_session(session_dir, annotations_path=args.annotations)
+            if original != guard.snapshot(session_dir) or (
+                    args.annotations and external != guard.stamp(args.annotations)):
+                raise CliError("Sessão alterada durante a validação.")
+            publish_verdict(session_dir, report, update_report=local)
+            if writable and not report["execution_errors"]:
+                guard.finish(fd, guard.VALIDATION)
+    except (guard.Busy, OSError) as exc:
+        raise CliError(str(exc)) from exc
     _print_report(report)
     if args.output_dir:
         output = Path(args.output_dir)
@@ -285,6 +311,11 @@ def cmd_report(args) -> int:
     if not isinstance(report, dict) or report.get("provisional") is not False:
         raise CliError("Relatório provisório ou inválido; use o comando validate.")
     if path.name == SessionPaths(path.parent).quality_report.name:
+        try:
+            if guard.incomplete(path.parent):
+                raise CliError("Operação incompleta. Confira a validação ou curadoria pendente.")
+        except (OSError, guard.Busy) as exc:
+            raise CliError(str(exc)) from exc
         conflict = published_conflict(path.parent, report)
         if conflict:
             raise CliError(f"Registros da sessão inconsistentes ({conflict}); use validate.")

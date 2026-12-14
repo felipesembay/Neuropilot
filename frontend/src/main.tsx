@@ -67,6 +67,7 @@ function DetailsPanel({data,active}: {data: Details,active:boolean}) {
         <div><dt>Revisão semântica</dt><dd><Status value={data.semantic_review}/></dd></div>
         <div><dt>Elegível para treino</dt><dd><Status value={data.eligible_for_training}/></dd></div>
       </dl>
+      {data.eligible_for_training && <small className="muted">Parecer publicado. A verificação integral ocorre na curadoria e no uso para treino.</small>}
       {data.rejection_reasons.length > 0 && <div className="reasons">
         <Icon name="info" size={16}/>
         <ul>{data.rejection_reasons.map(r => <li title={r} key={r}>{labels[r] ?? r}</li>)}</ul>
@@ -191,7 +192,7 @@ function App() {
   const [revision, refresh] = useState(0)
   const [trash, toggle] = useState(false)
   const source = trash && !analytics ? 'trash' : 'sessions'
-  const result = useResource<Session[]>(source, revision)
+  const result = useResource<Session[]>(replay?null:source, revision)
   const update = () => refresh(n => n+1)
   return <>
     <header><div className="wrap flex items-center gap-3">
@@ -202,7 +203,7 @@ function App() {
         <Icon name={trash?'layers':'trash'} size={16}/>{trash?'Catálogo':'Lixeira'}
       </button>
     </div></header>
-    <main className="wrap">{replay?<Replay key={replay} name={replay}/>:analytics?<Analytics key={hash} initial={analytics[1]??""} rows={result?.data??[]}/>:<>
+    <main className="wrap">{replay?<Replay key={replay} name={replay} update={update}/>:analytics?<Analytics key={hash} initial={analytics[1]??""} rows={result?.data??[]}/>:<>
       <div className="heading flex flex-wrap gap-3 items-center justify-between">
         <h1>{trash?'Lixeira':'Catálogo de sessões'}</h1>
         <Recording update={update}/>

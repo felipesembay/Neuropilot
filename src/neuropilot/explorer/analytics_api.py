@@ -88,6 +88,8 @@ def router(storage):
             errors=unavailable.copy()
             for name,(path,rev) in paths.items():
                 detail=lookup(storage.root,name)
+                if detail and "validation_unavailable" in detail.rejection_reasons:
+                    raise HTTPException(409, "Validação indisponível. Tente novamente.")
                 if not detail or detail.session_status not in TERMINAL:
                     raise HTTPException(409,"Sessão alterada")
                 try:

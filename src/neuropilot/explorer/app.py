@@ -9,11 +9,13 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from neuropilot.recorder import editing
 from neuropilot.recorder.config import StorageConfig
 from neuropilot.recorder.lock import busy
 
 from .replay_api import router
 from .analytics_api import router as analytics_router
+from .curation_api import register
 from .catalog import discover, lookup
 from .contracts import Details, Session
 from .management import Action, Confirmation, Management, conflict
@@ -29,6 +31,7 @@ def create_app(root: Path | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app):
+        editing.recover(storage.home, sessions)
         yield
         recorder.stop(normal=False)  # encerrar o servidor é interrupção, não fim normal
         if recorder.process:
@@ -140,6 +143,7 @@ def create_app(root: Path | None = None) -> FastAPI:
         recorder.stop()
         return recorder.status()
 
+    register(api, writes, storage)
     api.include_router(writes)
     api.include_router(router(storage))
     api.include_router(analytics_router(storage))

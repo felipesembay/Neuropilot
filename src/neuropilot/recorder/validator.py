@@ -8,6 +8,7 @@ por `publish_verdict`, usada pelo recorder e pela CLI.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import asdict, fields
 import hashlib
 from itertools import zip_longest
@@ -21,6 +22,8 @@ from evdev import ecodes
 
 from neuropilot.recorder.annotations import Annotations, content_digest, load_annotations
 from neuropilot.recorder.config import (
+    CURRENT_SCHEMAS,
+    EDIT_SCHEMA_VERSION,
     SCHEMA_VERSION,
     ClockSamplingConfig,
     SessionPaths,
@@ -40,6 +43,7 @@ from neuropilot.recorder.storage import (
     iter_rows,
     write_json_atomic,
 )
+from neuropilot.recorder import segments as seg
 from neuropilot.recorder.sync import (
     ClockMapper,
     FrameRecord,
@@ -57,12 +61,12 @@ TERMINAL = "terminal_structural_rejection"
 MAX_CONTRACT_PTS_TOLERANCE_US = 10
 # Cadência nominal de relógio é 1 Hz; 0,5 s de folga cobre o agendamento (teste02: 1,0009 s).
 CLOCK_MAX_NOMINAL_GAP_NS = 1_500_000_000
-_HASHED = (
+HASHED = (
     "session.mp4", "frames.parquet", "actions.parquet", "dataset.parquet", "actions.jsonl",
     "clock_samples.jsonl", "_showinfo_frames.jsonl", "recorder.log", "feedback.parquet",
 )
 # feedback.parquet é fluxo isolado: sua ausência ou perda não torna a sessão inelegível.
-_REQUIRED = tuple(name for name in _HASHED if name != "feedback.parquet")
+_REQUIRED = tuple(name for name in HASHED if name != "feedback.parquet")
 _NUMBER = (int, float)
 _EVIDENCE_FIELDS: dict[str, tuple] = {
     "schema_version": (str,), "session_id": (str,), "session_status": (str,),
@@ -101,7 +105,7 @@ def file_digest(path: Path) -> dict:
 def build_checksums(session_dir: Path) -> dict:
     return {
         name: file_digest(Path(session_dir) / name)
-        for name in _HASHED
+        for name in HASHED
         if (Path(session_dir) / name).is_file()
     }
 
@@ -282,6 +286,12 @@ class _Validation:
         self.evidence = evidence
         # Só sessões 1.4 recebem escrita; legadas e versões desconhecidas ficam intactas.
         self.writable = SCHEMA_VERSION in (meta_schema, evidence.get("schema_version"))
+        # Sessão editada: a evidência continua sendo o registro da gravação original e as
+        # contagens e somas vêm do manifesto.
+        self.edited = meta_schema == EDIT_SCHEMA_VERSION or self.paths.edit_manifest.exists()
+        self.edit: dict | None = None
+        self.segment_timing: list[FrameTiming] = []
+        self.segment_control: list[tuple[int, int, NsHistogram]] = []
         self.terminal_before = self.read_terminal(stored, previous)
         self.session_id = self.metadata.get("session_id") or evidence.get("session_id") or ""
         controller = evidence.get("controller")
@@ -291,6 +301,7 @@ class _Validation:
         self.metrics = SyncMetrics()
         self.clock = None
         self.consumed = False
+        self.sample_valid = bytearray()
         self.frames_total = self.valid = self.excluded = self.pending = self.candidates = 0
         self.first_ns: int | None = None
         self.last_ns: int | None = None
@@ -342,12 +353,34 @@ class _Validation:
 
     # ------------------------------------------------------------ estrutura
 
+    def check_edit(self) -> None:
+        self.edit = seg.load(self.paths)
+        if self.edit is None or self.edit.get("session_id") != self.session_id or (
+                self.metadata.get("schema_version") != EDIT_SCHEMA_VERSION):
+            self.edit = None
+            self.fail("edit_manifest_missing_or_inconsistent")
+            return
+        original = self.edit["original"]
+        if (original.get("session_id") != self.session_id
+                or original["frames"] != self.evidence["capture"]["frames_logged"]
+                or original["actions"] != self.evidence["actions_written"]
+                or original["checksums"] != self.evidence["checksums"]):
+            self.fail("edit_original_evidence_mismatch")
+        approval = self.edit["semantic_approval"]
+        checksums = self.edit["checksums"]
+        if (approval["artifacts_sha256"].get("session.mp4") != (checksums.get("session.mp4") or {}).get("sha256")
+                or approval["artifacts_sha256"].get("frames.parquet") != (checksums.get("frames.parquet") or {}).get("sha256")):
+            self.fail("edit_semantic_approval_mismatch")
+
+    def expected(self, key: str, original: object) -> object:
+        return original if self.edit is None else self.edit["counts"].get(key)
+
     def check_artifacts(self) -> None:
-        recorded = self.evidence.get("checksums")
+        recorded = self.evidence.get("checksums") if self.edit is None else self.edit["checksums"]
         if not self.legacy_report and not isinstance(recorded, dict):
             self.fail("checksums_missing")
         recorded = recorded if isinstance(recorded, dict) else {}
-        for name in _HASHED:
+        for name in HASHED:
             path = self.paths.session_dir / name
             isolated = name == "feedback.parquet"
             if not path.is_file():
@@ -373,6 +406,11 @@ class _Validation:
     def check_metadata(self) -> None:
         meta, evidence = self.metadata, self.evidence
         versions = (meta.get("schema_version"), evidence.get("schema_version"))
+        if self.edit is not None:
+            versions = (meta.get("schema_version"), evidence.get("schema_version"))
+            if versions != (EDIT_SCHEMA_VERSION, SCHEMA_VERSION):
+                self.fail(f"edited_schema_mismatch: {versions!r}")
+            versions = ()
         for version in versions:
             if version not in (SCHEMA_VERSION, LEGACY_SCHEMA):
                 self.fail(f"schema_version_unsupported: {version!r}")
@@ -380,6 +418,8 @@ class _Validation:
         for key in ("session_id", "schema_version", "session_status"):
             published_rejection = (
                 key == "session_status" and self.terminal_before and meta.get(key) == "rejected")
+            if key == "schema_version" and self.edit is not None:
+                continue
             if meta.get(key) != evidence.get(key) and not published_rejection:
                 self.fail(f"metadata_evidence_mismatch: {key}")
         for key in ("target_fps", "video_config", "clock", "calibration", "resolution"):
@@ -429,7 +469,12 @@ class _Validation:
         window_s = self.thresholds.local_window_s if self.thresholds else 1.0
         self.timing = FrameTiming(target, int(window_s * 1e9))
         previous = None
+        starts = [] if self.edit is None else [s["first"] for s in self.edit["segments"]]
         for index, frame in enumerate(_frames(self.paths)):
+            if index in starts:
+                self.segment_timing.append(FrameTiming(target, int(window_s * 1e9)))
+            if self.segment_timing:
+                self.segment_timing[-1].add(frame)
             if frame.frame_id != index or frame.session_id != self.session_id:
                 self.fail("frames_identifiers_inconsistent")
             if previous is not None and frame.capture_ns <= previous:
@@ -441,7 +486,7 @@ class _Validation:
             self.frames_total += 1
         if not self.frames_total:
             self.fail("no_frames")
-        logged = (self.evidence.get("capture") or {}).get("frames_logged")
+        logged = self.expected("frames", (self.evidence.get("capture") or {}).get("frames_logged"))
         if logged != self.frames_total:
             self.fail(f"frame_count_mismatch: captured={logged} frames={self.frames_total}")
 
@@ -478,10 +523,15 @@ class _Validation:
             self.metadata["video_config"]["max_pts_match_error_us"], MAX_CONTRACT_PTS_TOLERANCE_US
         )
         source = self.frame_source_factory(self.session_id, tolerance_us=tolerance)
-        rebuilt = build_frame_records(
-            source.iter_raw_frames(self.paths), clock_mapper=mapper,
-            max_frame_gap_ns=SyncConfig().max_frame_gap_ns,
-        )
+        if self.edit is None:
+            rebuilt = build_frame_records(
+                source.iter_raw_frames(self.paths), clock_mapper=mapper,
+                max_frame_gap_ns=SyncConfig().max_frame_gap_ns,
+            )
+        else:
+            rebuilt = (record for part in seg.frame_records(seg.raw_frames(
+                self.paths, self.session_id, self.edit["segments"], tolerance_us=tolerance),
+                mapper) for record in part)
         for index, (expected, stored) in enumerate(zip_longest(rebuilt, _frames(self.paths))):
             if expected != stored:
                 self.fail(f"video_frames_mismatch: frame {index}")
@@ -503,7 +553,12 @@ class _Validation:
                 self.fail("actions_session_id_mismatch")
             if record.record_subtype in _LOSS_MARKERS:
                 self.fail(f"actions_contain_{record.record_subtype}")
-            if not 0 <= index < 50_000_000:
+            if self.edit is not None:
+                # action_id original: único e crescente, com lacunas onde houve corte.
+                if index >= 50_000_000 or index <= getattr(self, "_last_action", -1):
+                    self.fail("action_id_not_increasing")
+                self._last_action = index
+            elif not 0 <= index < 50_000_000:
                 self.fail("action_id_out_of_range")
             else:
                 if index >= len(seen):
@@ -536,13 +591,17 @@ class _Validation:
                         })
         if not count:
             self.fail("no_actions")
-        elif duplicated or seen.count(1) != count or seen[:count].count(1) != count:
+        elif self.edit is None and (
+                duplicated or seen.count(1) != count or seen[:count].count(1) != count):
             self.fail("action_id_not_contiguous")
         for name, found, expected in (
-            ("actions_written", count, self.evidence.get("actions_written")),
-            ("native_events", kinds["event"], self.controller.get("native_events_count")),
-            ("snapshots", kinds["snapshot"], self.controller.get("snapshots_count")),
-            ("periodic_snapshots", periodic, self.controller.get("periodic_snapshots_count")),
+            ("actions_written", count, self.expected("actions", self.evidence.get("actions_written"))),
+            ("native_events", kinds["event"],
+             self.expected("native_events", self.controller.get("native_events_count"))),
+            ("snapshots", kinds["snapshot"],
+             self.expected("snapshots", self.controller.get("snapshots_count"))),
+            ("periodic_snapshots", periodic,
+             self.expected("periodic_snapshots", self.controller.get("periodic_snapshots_count"))),
         ):
             if found != expected:
                 self.fail(f"action_count_mismatch: {name} artifacts={found} evidence={expected}")
@@ -558,6 +617,30 @@ class _Validation:
             "snapshot_interval_ms": intervals.summary_ms(),
             "event_receive_latency_ms": latency.summary_ms(),
         }
+
+        if self.edit is not None:
+            self.check_segment_actions()
+
+    def check_segment_actions(self) -> None:
+        """Toda linha pertence a um segmento ou é contexto declarado; medidas por segmento."""
+        actions = list(_actions(self.paths))
+        covered: set[int] = set()
+        intervals = NsHistogram()
+        periodic_total = span_total = 0
+        for context, body in seg.split_actions(actions, self.edit["segments"]):
+            covered.update(a.action_id for a in (*context, *body))
+            times = [a.timestamp_ns for a in body if a.record_subtype == "periodic_snapshot"]
+            for before, after in zip(times, times[1:]):
+                intervals.add(after - before)
+            span = times[-1] - times[0] if len(times) > 1 else 0
+            self.segment_control.append((len(times), span))
+            periodic_total += len(times)
+            span_total += span
+        if len(covered) != len(actions):
+            self.fail("actions_outside_segments")
+        self.control["snapshot_interval_ms"] = intervals.summary_ms()
+        self.control["effective_snapshot_hz_from_artifacts"] = (
+            (periodic_total - len(self.segment_control)) * 1e9 / span_total if span_total > 0 else None)
 
     def check_journal(self) -> None:
         names = set(ACTIONS_SCHEMA.names)
@@ -580,8 +663,12 @@ class _Validation:
         declared = declared if isinstance(declared, dict) else {}
         status = declared.get("status")
         observed = declared.get("events_observed")
+        if self.edit is not None and status in ("captured_events", "available_no_events"):
+            observed = self.edit["counts"].get("feedback")
+            status = "captured_events" if observed else "available_no_events"
+            declared = {**declared, "status": status, "events_observed": observed}
         artifact = self.artifacts.get("feedback.parquet", {})
-        recorded = self.evidence.get("checksums")
+        recorded = self.evidence.get("checksums") if self.edit is None else self.edit["checksums"]
         problems: list[str] = []
         rows = None
         if status not in ("unavailable", "available_no_events", "captured_events", "compromised"):
@@ -620,10 +707,10 @@ class _Validation:
         notes = annotations()
         hits = [dict(asdict(item), frames=0, first_frame_id=None, last_frame_id=None)
                 for item in notes.exclusions]
-        samples = synchronize_stream(
+        samples = (synchronize_stream(
             _frames(self.paths), _actions(self.paths),
             disconnect_ns=self.controller.get("disconnect_ns"), metrics=self.metrics,
-        )
+        ) if self.edit is None else self.segment_samples())
         rows = 0
         mismatch = False
         for sample, row in zip_longest(samples, iter_rows(self.paths.dataset, DATASET_SCHEMA)):
@@ -638,6 +725,7 @@ class _Validation:
                 continue
             rows += 1
             targets = [row[axis] for axis in _AXES]
+            self.sample_valid.append(bool(row["valid"]))
             if row["valid"]:
                 if any(v is None for v in targets) or row["delta_ns"] is None:
                     self.fail("dataset_valid_row_without_target")
@@ -667,6 +755,15 @@ class _Validation:
         if rows != self.frames_total:
             self.fail(f"dataset_row_count_mismatch: {rows} != {self.frames_total}")
 
+    def segment_samples(self) -> Iterator:
+        """Ressincroniza cada segmento só com o seu corpo e o seu contexto."""
+        frames = list(_frames(self.paths))
+        origin = next((f.capture_ns for f in frames if f.valid), 0)
+        parts = seg.split_actions(list(_actions(self.paths)), self.edit["segments"])
+        for segment, (context, body) in zip(self.edit["segments"], parts):
+            part = frames[segment["first"]:segment["first"] + segment["count"]]
+            yield from seg.samples(part, seg.stream(context, body), origin, self.metrics)
+
     # ------------------------------------------------------------ critérios
 
     def check_limits(self) -> None:
@@ -678,17 +775,28 @@ class _Validation:
         p95, p99, problem = _jitter_ns(self.controller, legacy=self.legacy_report)
         if problem:
             self.fail(problem)
-        missed, periodic = (self.controller.get(key) for key in
+        missed, recorded = (self.controller.get(key) for key in
                             ("missed_deadlines_count", "periodic_snapshots_count"))
-        for reason in quality_limits(
-            self.thresholds, timing=self.timing, periodic=self.periodic, span_ns=self.span_ns,
-            jitter_p95_ns=p95, jitter_p99_ns=p99,
-            missed=missed if type(missed) is int else None,
-            recorded_periodic=periodic if type(periodic) is int else None,
-            latency=self.latency, invalid=self.frames_total - self.valid if self.consumed else 0,
-            total=self.frames_total,
-        ):
-            self.limit(reason)
+        # Os mesmos limites; em sessão editada, a cadência vale por segmento contínuo.
+        # A latência kernel→recorder continua medida na sessão inteira, como no original:
+        # um segmento sem comandos do operador não tem o que medir.
+        parts = [(self.timing, self.periodic, self.span_ns, self.latency,
+                  self.frames_total - self.valid if self.consumed else 0, self.frames_total)]
+        if self.edit is not None:
+            parts = []
+            for segment, timing, (periodic, span) in zip(
+                    self.edit["segments"], self.segment_timing, self.segment_control, strict=True):
+                rows = self.sample_valid[segment["first"]:segment["first"] + segment["count"]]
+                parts.append((timing, periodic, span, self.latency, rows.count(0), segment["count"]))
+        for timing, periodic, span, latency, invalid, total in parts:
+            for reason in quality_limits(
+                self.thresholds, timing=timing, periodic=periodic, span_ns=span,
+                jitter_p95_ns=p95, jitter_p99_ns=p99,
+                missed=missed if type(missed) is int else None,
+                recorded_periodic=recorded if type(recorded) is int else None,
+                latency=latency, invalid=invalid, total=total,
+            ):
+                self.limit(reason)
 
     def load_thresholds(self) -> None:
         """Os limites da captura, completos; nenhum campo é preenchido por padrão."""
@@ -718,6 +826,8 @@ class _Validation:
             )
             return notes[0]
 
+        if self.edited:
+            self.step("edit", self.check_edit)
         self.step("artifacts", self.check_artifacts)
         self.step("metadata", self.check_metadata)
         self.step("shutdown", self.check_shutdown)
@@ -739,6 +849,8 @@ class _Validation:
             name: self.artifacts.get(name, {}).get("sha256")
             for name in ("session.mp4", "frames.parquet")
         }
+        if self.edit is not None:
+            identity["edit_manifest.json"] = file_digest(self.paths.edit_manifest)["sha256"]
         if all(identity.values()):
             self.digest = content_digest(self.session_id, notes[0].exclusions, identity)
         return self.report(notes[0])
@@ -794,6 +906,8 @@ class _Validation:
         duration_s = None
         if self.first_ns is not None and self.last_ns is not None:
             duration_s = (self.last_ns - self.first_ns) / 1e9
+            if self.edit is not None:
+                duration_s = sum(t.last_ns - t.first_ns for t in self.segment_timing) / 1e9
         # Derivados ficam de fora para que revalidar reproduza o mesmo relatório.
         derived = {self.paths.quality_report.name, self.paths.metadata.name,
                    self.paths.annotations.name, self.paths.rejection.name}
@@ -809,7 +923,14 @@ class _Validation:
         if self.legacy_report:
             unavailable.append("somas de verificação gravadas no encerramento")
         return {
-            "schema_version": SCHEMA_VERSION,
+            "schema_version": EDIT_SCHEMA_VERSION if self.edit is not None else SCHEMA_VERSION,
+            **({} if self.edit is None else {"edit": {
+                "segments": len(self.edit["segments"]), "counts": self.edit["counts"],
+                "original_frames": self.edit["original"]["frames"],
+                "original_technical_status": self.edit["original"]["technical_verdict"]["technical_status"],
+                "original_rejection_reasons": self.edit["original"]["technical_verdict"]["rejection_reasons"],
+                "reencodes": self.edit["reencodes"],
+                "operations": self.edit["operations"]}}),
             "provisional": False,
             "session_id": self.session_id,
             "session_status": status,
@@ -971,7 +1092,7 @@ def iter_training_frames(
 ) -> Iterator[int]:
     """frame_id temporalmente válidos e fora de exclusões confirmadas.
 
-    Não decide elegibilidade: a sessão precisa de `eligible_for_training` no relatório.
+    Apenas candidatos. Para treinamento use iter_eligible_frames.
     """
     paths = SessionPaths(Path(session_dir))
     metadata = _load_json(paths.metadata) or {}
@@ -993,3 +1114,87 @@ def iter_training_frames(
     for row in iter_rows(paths.dataset, DATASET_SCHEMA):
         if row["valid"] and notes.status_of(row["capture_ns"]) != "confirmed":
             yield row["frame_id"]
+
+
+def revoke_eligibility(session_dir: Path) -> None:
+    """Sob trava exclusiva e marcador durável, revogar antes de substituir anotações."""
+    paths = SessionPaths(session_dir)
+    meta = _load_json(paths.metadata)
+    if not meta or meta.get("schema_version") not in CURRENT_SCHEMAS:
+        raise ValidationError("Metadata inválido.")
+    if meta.get("eligible_for_training") is not False:
+        write_json_atomic(paths.metadata, {**meta, "eligible_for_training": False,
+                          "rejection_reasons": list(dict.fromkeys(
+                              [*meta.get("rejection_reasons", []), SEMANTIC_PENDING]))})
+
+
+@contextmanager
+def eligible_frame_snapshot(session_dir: Path):
+    """Uma validação por operação. A fábrica de passagens expira ao sair da trava."""
+    from neuropilot.recorder import session_guard as guard
+
+    directory = Path(session_dir)
+    paths = SessionPaths(directory)
+    try:
+        with guard.session_lock(directory, read=True):
+            original = guard.snapshot(directory)
+            meta = _load_json(paths.metadata) or {}
+            report = _load_json(paths.quality_report) or {}
+            if (guard.incomplete(directory) or meta.get("eligible_for_training") is not True
+                    or meta.get("rejection_reasons") != [] or meta.get("session_status") != "completed"
+                    or meta.get("schema_version") not in CURRENT_SCHEMAS
+                    or report.get("eligible_for_training") is not True
+                    or published_conflict(directory, report)):
+                raise ValidationError("Sessão inelegível ou publicação incompleta.")
+            with guard.validation_slot(directory):
+                current = validate_session(directory)
+            if (not current["eligible_for_training"] or current["session_id"] != directory.name
+                    or json.dumps(current, sort_keys=True) != json.dumps(report, sort_keys=True)):
+                raise ValidationError("A publicação não corresponde à sessão atual.")
+            active = True
+
+            def check():
+                if not active or guard.snapshot(directory) != original:
+                    raise ValidationError("Leitura encerrada ou sessão alterada.")
+
+            def frames():
+                check()
+                count = 0
+                for frame_id in iter_training_frames(directory):
+                    check()
+                    count += 1
+                    yield frame_id
+                check()
+                if count != current["frames"]["training_candidates"]:
+                    raise ValidationError("Contagem divergente.")
+            check()
+            try:
+                yield frames
+            finally:
+                active = False
+    except (OSError, guard.Busy) as exc:
+        raise ValidationError(str(exc)) from exc
+
+
+
+def iter_eligible_segments(session_dir: Path) -> Iterator[list[int]]:
+    """IDs elegíveis em sequências contínuas. Janelas temporais nunca podem juntar duas delas.
+
+    Uma sequência também termina onde há frame inválido ou exclusão dentro do segmento.
+    """
+    with eligible_frame_snapshot(session_dir) as frames:
+        boundaries = seg.starts(SessionPaths(Path(session_dir)))
+        run: list[int] = []
+        for frame_id in frames():
+            if run and (frame_id != run[-1] + 1 or frame_id in boundaries):
+                yield run
+                run = []
+            run.append(frame_id)
+        if run:
+            yield run
+
+
+def iter_eligible_frames(session_dir: Path) -> Iterator[int]:
+    """Consumo avulso. Cada nova chamada exige revalidação integral."""
+    with eligible_frame_snapshot(session_dir) as frames:
+        yield from frames()

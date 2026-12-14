@@ -9,7 +9,8 @@ export default defineConfig({
     locale: 'pt-BR',
   },
   webServer: [{
-    command: '../.venv/bin/python -B -m uvicorn neuropilot.explorer.app:app --app-dir ../src --host 127.0.0.1 --port 18765',
+    command: '../.venv/bin/python -B e2e/catalog_fixture.py',
+    timeout: 150000,
     url: 'http://127.0.0.1:18765',
   }, {
     command: '../.venv/bin/python -B e2e/serve_temp.py 18766',

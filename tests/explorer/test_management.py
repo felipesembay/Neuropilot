@@ -261,6 +261,7 @@ class ManagementTest(unittest.IsolatedAsyncioTestCase):
         self.meta("recording")
         r = await self.api.post("recording/start", json=dict(START, countdown=300))
         self.assertEqual(r.status_code, 200, r.text)
+        self.addCleanup(self.app.state.recorder.process.wait, 15)
         self.addCleanup(self.app.state.recorder.process.kill)
         for _ in range(100):
             if busy():

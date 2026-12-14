@@ -1,6 +1,6 @@
 # NeuroPilot — Contrato do dataset híbrido
 
-Versão 1.4 (1.1 a 1.4 aditivas; 1.4 revisada no I4-R1). Parâmetros abaixo são valores iniciais a validar no hardware e no jogo.
+Versão 1.5 (1.1 a 1.4 aditivas; 1.4 revisada no I4-R1; 1.5 autoriza edição física destrutiva, seção 12). Parâmetros abaixo são valores iniciais a validar no hardware e no jogo.
 
 ## 1. Sessão
 Cada gravação humana recebe um identificador único. Estrutura proposta:
@@ -69,7 +69,7 @@ Registrar versão do schema, identificador da sessão, jogo/mapa/modo, resoluç�
 - Gravação inicial curta de 1–2 minutos; aumentar coleta somente após aprovação.
 
 ## 6. Uso no treinamento
-Manter arquivos brutos imutáveis. Gerar dataset derivado de modo reproduzível. Não armazenar pixels diretamente no DataFrame; carregar frames do vídeo ou cache derivado. Separar sessões completas em treino, validação e teste antes de criar sequências. Não atravessar fronteiras de sessões, resets ou lacunas inválidas. Excluir menus e trechos não pilotáveis mediante regra documentada.
+Manter arquivos brutos imutáveis, salvo a edição física confirmada pelo responsável (seção 12). Gerar dataset derivado de modo reproduzível. Não armazenar pixels diretamente no DataFrame; carregar frames do vídeo ou cache derivado. Separar sessões completas em treino, validação e teste antes de criar sequências. Não atravessar fronteiras de sessões, resets ou lacunas inválidas. Excluir menus e trechos não pilotáveis mediante regra documentada.
 
 ## 7. Extensão 1.1 (aditiva)
 
@@ -354,3 +354,43 @@ Sessão que declare 1.3 (metadata ou evidência) nunca é elegível. Só sessõe
 ### 11.8 Force Feedback
 
 Arquivo esperado ausente, hash ou schema incompatível, contagem ou identificadores divergentes resultam em `status: compromised`, com o motivo, `events_observed: null` e `events_declared` preservado. Não bloqueia o Behavioral Cloning.
+
+## 12. Extensão 1.5: edição física destrutiva (E4-I4)
+
+### 12.1 Substituição de requisito
+
+Registro formal, autorizado pelo responsável em 14/12/2026. **Substitui**, somente para sessões editadas por confirmação humana, a imutabilidade dos brutos (seções 6 e 11) e a regra de que a exclusão semântica não altera vídeo nem tabelas (10.5). **Justificativa:** a curadoria por máscara, rejeitada na validação humana, mantinha no disco e nos artefatos o conteúdo que o responsável mandou remover e não liberava espaço.
+
+Antes da confirmação nada é apagado. Depois da publicação não existe cópia do que foi removido: a exclusão é definitiva. `annotations.jsonl` continua aceito para marcações e revisão.
+
+### 12.2 Sessão editada
+
+`metadata.json` e o relatório passam a `schema_version = "1.5"`. `capture_evidence.json` permanece o da captura (1.4), com as contagens e os SHA-256 originais; seus hashes não guardam conteúdo. Os schemas Parquet não mudam. `clock_samples.jsonl` é mantido inteiro. Os demais artefatos são reescritos só com o que foi mantido; `recorder.log` perde as linhas `showinfo` dos frames removidos; `feedback.parquet` e `actions.jsonl` são filtrados.
+
+`edit_manifest.json` descreve a sessão: `segments` (`first`, `count`, `source_first`, `start_ns`, `end_ns`, `source_pts_ns`, `pts_ns`, `context_action_ids`), `counts`, `original` (contagens, bytes e hashes), `operations` (método, configuração, PSNR, contagens removidas; sem dados descartados) e `checksums` dos artefatos.
+
+| Valor | Na sessão editada |
+|---|---|
+| `frame_id` | Renumerado, contíguo desde 0; o original sai de `source_first` |
+| `capture_ns`, timestamps de origem e de controle | Originais, sem alteração |
+| `pts_ns` | Tempo de reprodução editado: a lacuna do corte vira um intervalo nominal |
+| `action_id` | Original; passa a ter lacunas |
+| `feedback_id` | Renumerado |
+
+### 12.3 Segmentos
+
+Cada trecho contínuo é um segmento. Fronteira de edição não é falha de captura nem transição do ambiente: janelas temporais, médias ponderadas por tempo, variação de comandos e traçados não a atravessam (`iter_eligible_segments`). Consumidor de treinamento deve criar sequências por segmento.
+
+Os critérios da seção 10.4 não mudam. Cadência, janela local, frequência de snapshots e proporção de frames inválidos valem em cada segmento; latência kernel→recorder continua medida sobre a sessão. Consequência: segmento menor que cerca de 1 s não tem cadência local e a edição é recusada sem alterar nada. Jitter e deadlines perdidos vêm da evidência original da captura inteira e não são recalculados por segmento.
+
+### 12.4 Estado de fronteira
+
+Para reconstruir os comandos no início de um segmento, `actions.parquet` mantém o menor conjunto de registros anteriores (grupos `SYN_REPORT` inteiros), além dos botões ainda pressionados e últimos valores de outros eixos, que reproduz exatamente as amostras originais. Esses registros são listados em `context_action_ids`: são contexto de sincronização, não amostras, e nenhum frame descartado é associado a eles. Eixos e botões no primeiro frame valem o que valiam na gravação. Eventos ocorridos dentro dos trechos removidos são apagados; só o estado que persiste deles pode aparecer como contexto.
+
+### 12.5 Vídeo
+
+Corte exato por frame, sem mover limites para keyframes, sem mudar resolução nem FPS. Stream copy só ao remover o final de uma sessão nunca editada e sem B-frames, com `framemd5` idêntico. Nos demais casos o trecho mantido é recodificado com encoder e parâmetros da própria gravação (`metadata.video_config`), o que causa uma geração de perda (PSNR registrado; abaixo de 30 dB em qualquer frame a edição é recusada, como prova de correspondência, não como critério científico) e usa a GPU. Recodificações sucessivas acumulam perda. O processo confere PTS e número de pacotes, para que edit list não esconda frames.
+
+### 12.6 Publicação
+
+A versão nova é montada fora da sessão, validada por inteiro pelo validador oficial e trocada atomicamente com a antiga (`renameat2`), que então é apagada. Só é publicada se resultar elegível; confirmação humana não torna sessão alguma elegível. Sessão reprovada apenas por qualidade localizada pode ser aparada; rejeição estrutural, falhas de integridade, perdas ou interrupções continuam não editáveis. Após queda, o que sobrar na área temporária é apagado na partida do Explorer. A garantia cobre os arquivos da sessão, não o apagamento seguro dos blocos no disco nem cópias feitas fora dela.

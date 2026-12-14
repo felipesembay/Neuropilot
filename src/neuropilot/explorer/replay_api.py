@@ -6,6 +6,7 @@ import subprocess
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 
+from neuropilot.recorder import session_guard as guard
 from neuropilot.recorder.config import SessionPaths
 from .catalog import SESSION_ID, _read
 from .contracts import ReplayManifest, ReplayPage
@@ -40,7 +41,7 @@ def resolve(storage, name, revision=None):
         raise HTTPException(404)
     version = hashlib.sha256(repr(fingerprint).encode()).hexdigest()
     if revision is not None and version != revision:
-        raise HTTPException(409, "Sessão alterada")
+        raise HTTPException(409, "Sessão alterada", headers={"X-Replay-Conflict": "stale"})
     return paths, version
 
 
@@ -59,7 +60,7 @@ def router(storage):
     @api.api_route("/video", methods=["GET", "HEAD"])
     async def video(name: str, revision: str):
         paths, _ = resolve(storage, name, revision)
-        return PinnedVideo(paths.video, media_type="video/mp4")
+        return PinnedVideo(paths.video, storage, name, revision)
 
     @api.get("/index", response_model=list[str])
     def timestamps(name: str, revision: str, start: int = Query(0, ge=0)):
@@ -72,11 +73,22 @@ def router(storage):
 
     @api.get("/samples", response_model=ReplayPage)
     def page(name: str, revision: str, start: int = Query(0, ge=0), limit: int = Query(512, ge=1, le=2048)):
-        paths, _ = resolve(storage, name, revision)
+        storage.check_roots()
+        if not SESSION_ID.fullmatch(name):
+            raise HTTPException(404)
         try:
-            return samples(paths, revision, start, limit)
+            with guard.session_lock(storage.root / name, read=True):
+                paths, _ = resolve(storage, name, revision)
+                result = samples(paths, revision, start, limit)
+                resolve(storage, name, revision)
+                return result
+        except guard.Busy:
+            raise HTTPException(409, "Sessão ocupada", headers={"X-Replay-Conflict": "busy"})
+        except FileNotFoundError:
+            raise HTTPException(404)
         except ERRORS:
-            raise HTTPException(409, "Amostras indisponíveis ou inconsistentes")
+            raise HTTPException(409, "Amostras indisponíveis ou inconsistentes",
+                                headers={"X-Replay-Conflict": "samples"})
 
     @api.get("/frames/{frame}/image")
     async def exact(name: str, revision: str, frame: int, request: Request):
@@ -96,7 +108,12 @@ def router(storage):
 
 
 class PinnedVideo(FileResponse):
+    def __init__(self, path, storage, name, revision):
+        super().__init__(path, media_type="video/mp4")
+        self.storage, self.name, self.revision = storage, name, revision
+
     async def __call__(self, scope, receive, send):
         with artifact(self.path) as stream:
+            resolve(self.storage, self.name, self.revision)
             self.path = f"/proc/self/fd/{stream.fileno()}"
             await super().__call__(scope, receive, send)

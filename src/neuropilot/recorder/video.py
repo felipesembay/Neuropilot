@@ -291,8 +291,9 @@ class ClockSampler:
 
 def _probe(path: Path, entries: str) -> Iterator[str]:
     """Saída do ffprobe linha a linha; qualquer erro reportado reprova o arquivo."""
+    # -threads 0: ffprobe decodifica em uma única thread por padrão; a saída é idêntica.
     command = [
-        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "ffprobe", "-v", "error", "-threads", "0", "-select_streams", "v:0",
         "-show_entries", entries, "-of", "csv=p=0", str(path),
     ]
     with tempfile.TemporaryFile(mode="w+") as errors:

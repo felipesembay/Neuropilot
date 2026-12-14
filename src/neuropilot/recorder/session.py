@@ -53,6 +53,7 @@ from neuropilot.recorder.sync import (
     synchronize_stream,
 )
 from neuropilot.recorder.stats import FrameTiming
+from neuropilot.recorder import session_guard as guard
 from neuropilot.recorder.validator import (
     TERMINAL,
     SEMANTIC_PENDING,
@@ -366,11 +367,13 @@ class RecordingSession:
             signal=self.signal_name,
             ended_at=_utc_now(),
         )
-        self._guard("metadata_write_failed", lambda: write_json_atomic(self.paths.metadata, self.metadata))
-        return self._process(
-            sink, feedback, stats, capture_result, controller_stopped, capabilities,
-            controller.feedback_dropped_count, disk_min_free[0], stop_reason,
-        )
+        with (guard.session_lock(self.paths.session_dir, wait=True),
+              guard.validation_slot(self.paths.session_dir, wait=True)):
+            self._guard("metadata_write_failed", lambda: write_json_atomic(self.paths.metadata, self.metadata))
+            return self._process(
+                sink, feedback, stats, capture_result, controller_stopped, capabilities,
+                controller.feedback_dropped_count, disk_min_free[0], stop_reason,
+            )
 
     def _record(self, controller, capture, sampler, sink, feedback, disk_min_free) -> str:
         """Laço de aquisição; retorna o motivo do encerramento."""
@@ -452,6 +455,13 @@ class RecordingSession:
         feedback_lost, disk_min_free, stop_reason,
     ) -> SessionOutcome:
         metrics = SyncMetrics()
+        mark = [time.monotonic()]
+
+        def stage(name: str) -> None:  # console apenas: o recorder.log já pode estar selado
+            now = time.monotonic()
+            logger.info("finalização: %s %.1f s", name, now - mark[0])
+            mark[0] = now
+
         timing = FrameTiming(self.config.video.target_fps)
         clock_summary = None
         consumed = False
@@ -476,6 +486,7 @@ class RecordingSession:
                         yield frame
 
                 sink.write_frames(frames())
+                stage("frames")
                 sink.write_samples(
                     synchronize_stream(
                         (FrameRecord(**row) for row in iter_rows(self.paths.frames, FRAMES_SCHEMA)),
@@ -486,6 +497,7 @@ class RecordingSession:
                     )
                 )
                 consumed = True
+                stage("sincronização")
             except BaseException as exc:
                 self._note(self.failures, "processing_failed", exc)
         else:
@@ -559,8 +571,11 @@ class RecordingSession:
             evidence["checksums"] = build_checksums(self.paths.session_dir)
             write_json_atomic(self.paths.capture_evidence, evidence)
             sealed = True
+            stage("checksums")
             report = self._validate()
+            stage("validação")
             publish_verdict(self.paths.session_dir, report, metadata=self.metadata)
+            stage("publicação")
         except BaseException as exc:
             if report is not None and report["terminal_rejection"]:
                 # Publicação parcial: a regravação do metadata abaixo não pode apagar a decisão.

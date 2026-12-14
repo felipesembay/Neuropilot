@@ -1,0 +1,39 @@
+.cur-row {display:flex;flex-wrap:wrap;align-items:center;gap:9px 14px;overflow-wrap:anywhere}
+.cur-row>* {min-width:0;max-width:100%}
+.cur-row select,.cur-edit input:not([type=checkbox]) {background:var(--field);color:var(--text);border:1px solid var(--border);padding:6px;border-radius:6px;max-width:100%}
+.cur-mode {margin-top:12px}
+.cur-mode button[aria-pressed=true],.cur-edit button:last-child:not(:disabled) {background:var(--selection);border-color:var(--accent)}
+.timeline button:disabled {color:var(--muted);cursor:not-allowed;opacity:.65}
+.cur-band {position:absolute;top:0;bottom:0;pointer-events:none;color:var(--danger);min-width:2px;border-inline:1px solid;background:color-mix(in srgb,currentColor 17%,transparent)}
+.cur-band.draft {color:var(--blue);border-inline:2px dashed}
+.cur-band.candidate,.cur-warn {color:var(--warning)}
+.cur-yes {color:var(--success)}
+.timeline .curation {border-top:1px solid var(--line);padding:15px 0 0;margin-top:16px}
+.curation>*,.cur-edit>* {margin-bottom:12px}
+.cur-impact,.cur-edit {padding:12px;border-radius:9px;background:var(--field)}
+.cur-impact strong {font-size:15px;color:var(--text)}
+.cur-impact {color:var(--secondary);gap:12px 26px}
+.cur-edit {border:1px solid var(--blue)}
+.cur-edit>*:last-child {margin-bottom:0}
+.cur-edit b {color:var(--blue)}
+.cur-list {max-height:260px;overflow:auto;color:var(--secondary)}
+.cur-list>div {border-bottom:1px solid var(--line);padding:9px 0}
+.cur-list small {font-size:12px}
+.curation dialog {font-size:14px}
+.curation dialog p {margin:18px 0}
+.tracks.kept {background:color-mix(in srgb,var(--success) 10%,var(--field))}
+.cur-band.confirmed {background:color-mix(in srgb,var(--danger) 33%,transparent)}
+.cur-band.draft {background:color-mix(in srgb,var(--blue) 36%,transparent);border-inline:2px solid var(--blue)}
+.cur-blue {color:var(--blue)}
+.cur-red {color:var(--danger)}
+.timeline .cur-edit {border-color:var(--border)}
+.timeline .cur-edit button.keep {color:var(--success);background:var(--success-soft);border-color:var(--success)}
+.timeline .cur-edit button.exclude {color:var(--danger);background:var(--danger-soft);border-color:var(--danger)}
+.cur-edit button.keep,.cur-edit button.exclude,.curation button:enabled {font-weight:600}
+.playback-mode {font-size:13px;margin-bottom:8px;color:var(--secondary)}
+.playback-mode button {padding:5px 10px;border:1px solid var(--border);border-radius:7px;cursor:pointer}
+.playback-mode button[aria-pressed=true] {background:var(--selection);color:var(--accent);border-color:var(--accent)}
+.playback-mode button:disabled {opacity:.55}
+.kept-summary {color:var(--success);max-height:80px;overflow:auto;font-size:14px;overflow-wrap:anywhere}
+
+.cut-line {position:absolute;top:0;bottom:0;pointer-events:none;border-left:2px dotted var(--warning)}

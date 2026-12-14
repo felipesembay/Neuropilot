@@ -16,7 +16,9 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from .catalog import SESSION_ID, _read, lookup
+from neuropilot.recorder import session_guard as guard
+
+from .catalog import SESSION_ID, _read, _rows, FRAMES_SCHEMA
 
 TERMINAL = {"completed", "failed", "interrupted", "rejected"}
 
@@ -105,10 +107,8 @@ class Management:
             other = _read(path / file)
             if other.get("session_status") in ("recording", "processing", "validating"):
                 conflict("Sessão em andamento.")
-        row = lookup(source, name)
-        if not row or row.session_status not in TERMINAL:
-            conflict("Sessão indisponível.")
-        return dict(name=name, action=request.action, frames=row.frames, storage_bytes=size,
+        frames = _rows(path / "frames.parquet", FRAMES_SCHEMA)
+        return dict(name=name, action=request.action, frames=frames, storage_bytes=size,
                     token=digest.hexdigest())
 
     def apply(self, request, active):
@@ -118,27 +118,39 @@ class Management:
             snapshot = self.preview(request)
             if not secrets.compare_digest(snapshot.pop("token"), request.token):
                 conflict("A sessão mudou. Confira os dados e confirme novamente.")
-            directory(self.home)
-            directory(self.trash)
-            fd = os.open(self.home / "audit.jsonl", os.O_APPEND | os.O_CREAT | os.O_WRONLY |
-                         os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+            source = self.root if request.action == "discard" else self.trash
+            path = source / request.name
             try:
-                info = os.fstat(fd)
-                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-                    conflict("Auditoria insegura.")
-                snapshot["operation_id"] = secrets.token_hex(12)
-                audit(fd, snapshot, "started")
-                try:
-                    self._execute(request)
-                except OSError:
-                    audit(fd, snapshot, "failed")
-                    conflict("Operação não concluída. Verifique o destino, permissões e a lixeira.")
-                try:
-                    audit(fd, snapshot, "completed")
-                except OSError:
-                    conflict("Operação realizada, mas falhou o registro final. Atualize o catálogo.")
-            finally:
-                os.close(fd)
+                with guard.session_lock(path):
+                    # A trava já exclui operações vivas. O marcador de uma queda acompanha o diretório.
+                    if self.preview(request)["token"] != request.token:
+                        conflict("A sessão mudou. Confira os dados e confirme novamente.")
+                    self._commit(request, snapshot)
+            except (guard.Busy, FileNotFoundError):
+                conflict("Sessão ocupada ou indisponível.")
+
+    def _commit(self, request, snapshot):
+        directory(self.home)
+        directory(self.trash)
+        fd = os.open(self.home / "audit.jsonl", os.O_APPEND | os.O_CREAT | os.O_WRONLY |
+                     os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                conflict("Auditoria insegura.")
+            snapshot["operation_id"] = secrets.token_hex(12)
+            audit(fd, snapshot, "started")
+            try:
+                self._execute(request)
+            except OSError:
+                audit(fd, snapshot, "failed")
+                conflict("Operação não concluída. Verifique o destino, permissões e a lixeira.")
+            try:
+                audit(fd, snapshot, "completed")
+            except OSError:
+                conflict("Operação realizada, mas falhou o registro final. Atualize o catálogo.")
+        finally:
+            os.close(fd)
 
     def _execute(self, request):
         flags = os.O_DIRECTORY | os.O_NOFOLLOW

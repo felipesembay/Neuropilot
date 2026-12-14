@@ -10,6 +10,8 @@ from pathlib import Path
 from evdev import ecodes
 
 SCHEMA_VERSION = "1.4"
+EDIT_SCHEMA_VERSION = "1.5"  # sessão editada fisicamente (DATASET.md, seção 12)
+CURRENT_SCHEMAS = (SCHEMA_VERSION, EDIT_SCHEMA_VERSION)
 
 # Máximos contratuais (DATASET.md 1.1, 7.2): configurações podem ser mais restritivas, nunca mais largas.
 CONTRACT_MAX_CONVERSION_UNCERTAINTY_NS = 2_000_000
@@ -481,6 +483,10 @@ class SessionPaths:
     @property
     def showinfo_raw(self) -> Path:
         return self.session_dir / "_showinfo_frames.jsonl"
+
+    @property
+    def edit_manifest(self) -> Path:
+        return self.session_dir / "edit_manifest.json"
 
     @staticmethod
     def temp_path(target: Path) -> Path:

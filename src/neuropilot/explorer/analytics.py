@@ -3,6 +3,7 @@ from collections import Counter
 from bisect import bisect_right
 import math
 
+from neuropilot.recorder import segments as seg
 from neuropilot.recorder.annotations import load_annotations
 from neuropilot.recorder.stats import NsHistogram
 from neuropilot.recorder.storage import FRAMES_SCHEMA, DATASET_SCHEMA
@@ -114,7 +115,8 @@ def records(paths, start=0, limit=None):
 
 def summarize(paths, revision, detail, population, weighting, center, saturation):
     stats = Commands()
-    cadence = Cadence()
+    boundaries = seg.starts(paths)
+    cadence = Cadence(boundaries)
     delta, age = NsHistogram(), NsHistogram()
     invalid = Counter()
     notes = None
@@ -134,6 +136,8 @@ def summarize(paths, revision, detail, population, weighting, center, saturation
     previous = None
     for f,r in records(paths):
         cadence.add(f)
+        if f["frame_id"] in boundaries:
+            previous = None  # variação e peso temporal não atravessam um corte
         t = f["capture_ns"]
         j = bisect_right(starts,t)-1
         out = j >= 0 and t < intervals[j][1]

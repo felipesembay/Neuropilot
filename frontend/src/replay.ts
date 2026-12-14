@@ -20,7 +20,7 @@ export function locate(pts:Float64Array, seconds:number, exact=true) {
 }
 
 export function coverage(){
-  return {presented:0, associated:0, unavailable:0, dropped:0, missed:0,
+  return {presented:0, associated:0, unavailable:0, dropped:0, missed:0, jumps:0,
     reasons:{} as Record<string,number>}
 }
 

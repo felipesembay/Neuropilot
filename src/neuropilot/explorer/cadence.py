@@ -30,7 +30,8 @@ class Intervals:
 
 
 class Cadence:
-    def __init__(self):
+    def __init__(self, boundaries=frozenset()):
+        self.boundaries = boundaries  # inícios de segmento após um corte
         self.official = FrameTiming(60)
         self.presentation = Intervals()
         self.capture = Intervals()
@@ -43,7 +44,7 @@ class Cadence:
     def add(self, frame):
         self.official.add(SimpleNamespace(**frame))
         now = frame["pts_ns"]
-        if self.previous is not None:
+        if self.previous is not None and frame["frame_id"] not in self.boundaries:
             dt = now - self.previous["pts_ns"]
             self.presentation.add(dt)
             self.capture.add(frame["capture_ns"] - self.previous["capture_ns"])

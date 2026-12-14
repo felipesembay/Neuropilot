@@ -10,6 +10,7 @@ test('PTS irregulares, precisão e empate',()=>{
 })
 test('indisponibilidade faz parte do denominador',()=>{
   const c=coverage()
+  expect(c.jumps).toBe(0)
   measure(c,null);measure(c,'PTS');measure(c,'PTS')
   expect([c.presented,c.associated,c.unavailable,c.reasons.PTS]).toEqual([3,1,2,2])
 })

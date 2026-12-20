@@ -1,0 +1,75 @@
+{
+  "config_version": "1.0",
+  "experiment_id": "BC-01",
+  "experiment_name": "bc01_freestyle_first_v0",
+  "description": "Configuracao inicial do pipeline de dados para BC-01 (Freestyle-first, Warehouse OOD, testes diagnosticos E03 excluidos no manifesto).",
+  "sessions_root": "data/sessions",
+  "snapshots_root": "data/bc_snapshots",
+  "seed": 42,
+  "splits": {
+    "train": [
+      "demo_002_freestyle",
+      "i5_d_freeflight"
+    ],
+    "val": [
+      "i5_c_controlled"
+    ],
+    "test": [
+      "20261214-161027"
+    ],
+    "ood": [
+      "20261213-162128"
+    ],
+    "excluded": [
+      "i5_a_idle_r2",
+      "i5_b_axes",
+      "i5_b_axes_r2",
+      "i5_b_roll"
+    ]
+  },
+  "session_maps": {
+    "demo_002_freestyle": "freestyle",
+    "i5_d_freeflight": "freestyle",
+    "i5_c_controlled": "freestyle",
+    "20261214-161027": "freestyle",
+    "20261213-162128": "warehouse",
+    "i5_a_idle_r2": "warehouse",
+    "i5_b_axes": "warehouse",
+    "i5_b_axes_r2": "warehouse",
+    "i5_b_roll": "freestyle"
+  },
+  "preprocessing": {
+    "width": 224,
+    "height": 126,
+    "preserve_aspect_ratio": true,
+    "color_space": "RGB",
+    "storage_format": "npy_uint8",
+    "augmentations": []
+  },
+  "sampling": {
+    "target_hz": 20,
+    "supported_hz": [60, 30, 20, 15, 10],
+    "sequence_length": 1,
+    "supported_sequence_lengths": [1, 4, 8, 16],
+    "selection_rule": "nearest_grid_half_60hz_tolerance",
+    "allow_padding": false
+  },
+  "targets": {
+    "order": ["throttle", "yaw", "pitch", "roll"],
+    "ranges": {
+      "throttle": [0.0, 1.0],
+      "yaw": [-1.0, 1.0],
+      "pitch": [-1.0, 1.0],
+      "roll": [-1.0, 1.0]
+    },
+    "smooth_targets": false
+  },
+  "dataloader": {
+    "batch_size": 64,
+    "num_workers": 4,
+    "pin_memory": true,
+    "drop_last_train": false,
+    "shuffle_train": true,
+    "shuffle_eval": false
+  }
+}

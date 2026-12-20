@@ -18,11 +18,51 @@ data/sessions/*
 *.mkv
 *.parquet
 
-# Models and checkpoints
+# Models, weights, and checkpoints
 *.pt
 *.pth
+*.ckpt
+*.safetensors
 *.onnx
 checkpoints/
+models/behavioral_cloning/*
+!models/behavioral_cloning/README.md
+models/reinforcement_learning/*
+!models/reinforcement_learning/README.md
+
+# Derived BC datasets, snapshots, and training caches
+data/bc_snapshots/
+data/bc_cache/
+data/derived/
+*.npy
+*.npz
+*.lmdb
+
+# Behavioral Cloning raw per-run artifacts (kept locally; never deleted)
+# Selectively preserve compact per-epoch training histories (`training_history.csv`)
+experiments/behavioral_cloning/BC-*/bc*/*
+!experiments/behavioral_cloning/BC-*/bc*/training_history.csv
+
+# Preliminary / superseded comparison directory & heavy / path-specific JSON dumps
+experiments/behavioral_cloning/architecture_comparison_v3/
+experiments/behavioral_cloning/**/comparison.json
+experiments/behavioral_cloning/**/*_comparison.json
+experiments/behavioral_cloning/**/architecture_comparison.json
+experiments/behavioral_cloning/**/consolidated_summary.json
+experiments/behavioral_cloning/**/inference_benchmark*.json
+experiments/behavioral_cloning/BC-00/*/experiment_config.json
+
+# Granular per-segment / per-distribution plots, visual grids, duplicate .txt reports, predictions & archives
+experiments/behavioral_cloning/**/plots/*_seg*.svg
+experiments/behavioral_cloning/**/plots/*_distribution.svg
+experiments/behavioral_cloning/**/worst_val_errors_grid.png
+experiments/behavioral_cloning/**/*.txt
+experiments/behavioral_cloning/**/predictions*.csv
+experiments/behavioral_cloning/**/predictions*.jsonl
+experiments/behavioral_cloning/**/predictions*.parquet
+experiments/behavioral_cloning/**/*.bin
+experiments/behavioral_cloning/**/*.tar
+experiments/behavioral_cloning/**/*.tar.gz
 
 # Logs
 *.log

@@ -7,7 +7,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from .test_edit import editing
+try:
+    from .test_edit import editing
+except ImportError:
+    from test_edit import editing
 
 
 class Publication(unittest.TestCase):

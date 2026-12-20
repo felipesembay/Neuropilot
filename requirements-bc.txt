@@ -1,0 +1,13 @@
+# NeuroPilot — Dependencias de treinamento / Behavioral Cloning (Stage E05)
+# Instaladas isoladamente na .venv, separadas de requirements.txt (recorder) e requirements-explorer.lock (Explorer).
+# Validado em 2026-12-14 com Python 3.12.3, NVIDIA GeForce RTX 4060 (sm_89) e Driver 580.196.07 (CUDA 13.0).
+#
+# Instalacao reproduzivel:
+#   .venv/bin/python -m pip install -r requirements-bc.txt
+
+--index-url https://download.pytorch.org/whl/cu126
+
+torch==2.14.1+cu126
+torchvision==0.29.1+cu126
+numpy==2.5.4
+Pillow==13.0.0

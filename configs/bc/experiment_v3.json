@@ -1,0 +1,93 @@
+{
+  "config_version": "1.0",
+  "experiment_id": "BC-01",
+  "experiment_name": "bc01_freestyle_first_v3",
+  "description": "Configuracao diversificada do dataset BC-01 V3 (Freestyle-first): preserva todas as sessoes de treino da V2.1 e incorpora as 7 novas sessoes Freestyle oficialmente elegiveis (v3_pitch_01, v3_pitch_01_1, v3_roll_01, v3_yaw_01, v3_descent_01, v3_obstacles_01, v3_freeflight_01). Mantem validacao historica i5_c_controlled, holdouts test/ood bloqueados e exclui testes E03 e v2_takeoff_landing_02 (mapa Forest/Nature).",
+  "sessions_root": "data/sessions",
+  "snapshots_root": "data/bc_snapshots",
+  "seed": 42,
+  "splits": {
+    "train": [
+      "demo_002_freestyle",
+      "i5_d_freeflight",
+      "v2_takeoff_landing_01",
+      "v3_pitch_01",
+      "v3_pitch_01_1",
+      "v3_roll_01",
+      "v3_yaw_01",
+      "v3_descent_01",
+      "v3_obstacles_01",
+      "v3_freeflight_01"
+    ],
+    "val": [
+      "i5_c_controlled"
+    ],
+    "test": [
+      "20261214-161027"
+    ],
+    "ood": [
+      "20261213-162128"
+    ],
+    "excluded": [
+      "i5_a_idle_r2",
+      "i5_b_axes",
+      "i5_b_axes_r2",
+      "i5_b_roll",
+      "v2_takeoff_landing_02"
+    ]
+  },
+  "session_maps": {
+    "demo_002_freestyle": "freestyle",
+    "i5_d_freeflight": "freestyle",
+    "v2_takeoff_landing_01": "freestyle",
+    "v3_pitch_01": "freestyle",
+    "v3_pitch_01_1": "freestyle",
+    "v3_roll_01": "freestyle",
+    "v3_yaw_01": "freestyle",
+    "v3_descent_01": "freestyle",
+    "v3_obstacles_01": "freestyle",
+    "v3_freeflight_01": "freestyle",
+    "i5_c_controlled": "freestyle",
+    "20261214-161027": "freestyle",
+    "20261213-162128": "warehouse",
+    "i5_a_idle_r2": "warehouse",
+    "i5_b_axes": "warehouse",
+    "i5_b_axes_r2": "warehouse",
+    "i5_b_roll": "freestyle",
+    "v2_takeoff_landing_02": "forest"
+  },
+  "preprocessing": {
+    "width": 224,
+    "height": 126,
+    "preserve_aspect_ratio": true,
+    "color_space": "RGB",
+    "storage_format": "npy_uint8",
+    "augmentations": []
+  },
+  "sampling": {
+    "target_hz": 20,
+    "supported_hz": [60, 30, 20, 15, 10],
+    "sequence_length": 1,
+    "supported_sequence_lengths": [1, 4, 8, 16],
+    "selection_rule": "nearest_grid_half_60hz_tolerance",
+    "allow_padding": false
+  },
+  "targets": {
+    "order": ["throttle", "yaw", "pitch", "roll"],
+    "ranges": {
+      "throttle": [0.0, 1.0],
+      "yaw": [-1.0, 1.0],
+      "pitch": [-1.0, 1.0],
+      "roll": [-1.0, 1.0]
+    },
+    "smooth_targets": false
+  },
+  "dataloader": {
+    "batch_size": 64,
+    "num_workers": 4,
+    "pin_memory": false,
+    "drop_last_train": false,
+    "shuffle_train": true,
+    "shuffle_eval": false
+  }
+}

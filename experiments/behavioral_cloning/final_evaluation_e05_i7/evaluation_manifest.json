@@ -1,0 +1,402 @@
+{
+  "evaluation_id": "E05-I7",
+  "executed_at_utc": "2026-12-20T19:49:17Z",
+  "reference_commits": [
+    "fd6a793",
+    "603d27e"
+  ],
+  "protocol_relpath": "experiments/behavioral_cloning/final_evaluation_e05_i7/protocol_frozen.json",
+  "protocol_sha256": "b368a37a1fe8821f7da16f52649e71449f5a8632bfb207488d4ca833f9007fe9",
+  "snapshot_id": "bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2",
+  "snapshot_manifest_digest": "831423ba800279435d8a3ef1dec2aa1ad0662e6175199473308ab9bb8191767d",
+  "default_holdout_guard_intact": true,
+  "one_shot_holdout_authorization_used": true,
+  "hardware": {
+    "device_type": "cuda",
+    "device_name": "NVIDIA GeForce RTX 4060",
+    "python": "3.12.3",
+    "torch": "2.14.1+cu126",
+    "cuda_runtime": "12.6"
+  },
+  "contracts_and_normalizations_verified": {
+    "BC-01 V3": {
+      "contract": {
+        "architecture": "CompactCNN",
+        "sequence_length": 1,
+        "public_output_space": "physical",
+        "forward_returns_physical": true,
+        "apply_external_throttle_decode": false,
+        "target_order": [
+          "throttle",
+          "yaw",
+          "pitch",
+          "roll"
+        ],
+        "target_ranges": {
+          "throttle": [
+            0.0,
+            1.0
+          ],
+          "yaw": [
+            -1.0,
+            1.0
+          ],
+          "pitch": [
+            -1.0,
+            1.0
+          ],
+          "roll": [
+            -1.0,
+            1.0
+          ]
+        },
+        "internal_representation": "physical_sigmoid",
+        "internal_throttle_space": "[0, 1]",
+        "internal_throttle_activation": "sigmoid",
+        "internal_throttle_encode": "identity",
+        "internal_throttle_decode": "identity",
+        "internal_output_activations": {
+          "throttle": "sigmoid",
+          "yaw": "tanh",
+          "pitch": "tanh",
+          "roll": "tanh"
+        },
+        "legacy_checkpoint_metadata": true
+      },
+      "normalization": {
+        "mean": [
+          0.562217,
+          0.652098,
+          0.680809
+        ],
+        "std": [
+          0.269816,
+          0.173881,
+          0.233058
+        ],
+        "computed_on": "train_only",
+        "scale": "0_to_1_rgb"
+      },
+      "best_epoch": 1,
+      "checkpoint_sha256": "e8b6c0bc5e54cf2c082813d928fc55bed85b16343e578c8c596af4e0ae5cbc70"
+    },
+    "BC-01 V5-B": {
+      "contract": {
+        "architecture": "CompactCNN",
+        "sequence_length": 1,
+        "public_output_space": "physical",
+        "forward_returns_physical": true,
+        "apply_external_throttle_decode": false,
+        "target_order": [
+          "throttle",
+          "yaw",
+          "pitch",
+          "roll"
+        ],
+        "target_ranges": {
+          "throttle": [
+            0.0,
+            1.0
+          ],
+          "yaw": [
+            -1.0,
+            1.0
+          ],
+          "pitch": [
+            -1.0,
+            1.0
+          ],
+          "roll": [
+            -1.0,
+            1.0
+          ]
+        },
+        "internal_representation": "normalized_tanh",
+        "internal_throttle_space": "[-1, 1]",
+        "internal_throttle_activation": "tanh",
+        "internal_throttle_encode": "2*x-1",
+        "internal_throttle_decode": "(x+1)/2",
+        "internal_output_activations": {
+          "throttle": "tanh",
+          "yaw": "tanh",
+          "pitch": "tanh",
+          "roll": "tanh"
+        },
+        "legacy_checkpoint_metadata": true
+      },
+      "normalization": {
+        "mean": [
+          0.562217,
+          0.652098,
+          0.680809
+        ],
+        "std": [
+          0.269816,
+          0.173881,
+          0.233058
+        ],
+        "computed_on": "train_only",
+        "scale": "0_to_1_rgb"
+      },
+      "best_epoch": 11,
+      "checkpoint_sha256": "d4658a90b3069d02860499df6e4a3a3ec179165f4ec3ae02656b6868475e84e1"
+    },
+    "BC-01 V5-A": {
+      "contract": {
+        "architecture": "CompactCNN",
+        "sequence_length": 1,
+        "public_output_space": "physical",
+        "forward_returns_physical": true,
+        "apply_external_throttle_decode": false,
+        "target_order": [
+          "throttle",
+          "yaw",
+          "pitch",
+          "roll"
+        ],
+        "target_ranges": {
+          "throttle": [
+            0.0,
+            1.0
+          ],
+          "yaw": [
+            -1.0,
+            1.0
+          ],
+          "pitch": [
+            -1.0,
+            1.0
+          ],
+          "roll": [
+            -1.0,
+            1.0
+          ]
+        },
+        "internal_representation": "normalized_sigmoid",
+        "internal_throttle_space": "[-1, 1]",
+        "internal_throttle_activation": "sigmoid",
+        "internal_throttle_encode": "2*x-1",
+        "internal_throttle_decode": "(x+1)/2",
+        "internal_output_activations": {
+          "throttle": "sigmoid",
+          "yaw": "tanh",
+          "pitch": "tanh",
+          "roll": "tanh"
+        },
+        "legacy_checkpoint_metadata": true
+      },
+      "normalization": {
+        "mean": [
+          0.562217,
+          0.652098,
+          0.680809
+        ],
+        "std": [
+          0.269816,
+          0.173881,
+          0.233058
+        ],
+        "computed_on": "train_only",
+        "scale": "0_to_1_rgb"
+      },
+      "best_epoch": 1,
+      "checkpoint_sha256": "ce5556316afdd8d06de7dc371232b21666be3a7b6bce217b215c1da2a4db8b83"
+    },
+    "BC-01 V4-C": {
+      "contract": {
+        "architecture": "CompactCNN",
+        "sequence_length": 1,
+        "public_output_space": "physical",
+        "forward_returns_physical": true,
+        "apply_external_throttle_decode": false,
+        "target_order": [
+          "throttle",
+          "yaw",
+          "pitch",
+          "roll"
+        ],
+        "target_ranges": {
+          "throttle": [
+            0.0,
+            1.0
+          ],
+          "yaw": [
+            -1.0,
+            1.0
+          ],
+          "pitch": [
+            -1.0,
+            1.0
+          ],
+          "roll": [
+            -1.0,
+            1.0
+          ]
+        },
+        "internal_representation": "physical_sigmoid",
+        "internal_throttle_space": "[0, 1]",
+        "internal_throttle_activation": "sigmoid",
+        "internal_throttle_encode": "identity",
+        "internal_throttle_decode": "identity",
+        "internal_output_activations": {
+          "throttle": "sigmoid",
+          "yaw": "tanh",
+          "pitch": "tanh",
+          "roll": "tanh"
+        },
+        "legacy_checkpoint_metadata": true
+      },
+      "normalization": {
+        "mean": [
+          0.562217,
+          0.652098,
+          0.680809
+        ],
+        "std": [
+          0.269816,
+          0.173881,
+          0.233058
+        ],
+        "computed_on": "train_only",
+        "scale": "0_to_1_rgb"
+      },
+      "best_epoch": 2,
+      "checkpoint_sha256": "01955a80f0a720262f4ada5812b83f1370ef01e6544ae086dc1013a18057bc80"
+    },
+    "BC-03 MobileNetV3": {
+      "contract": {
+        "architecture": "MobileNetV3SmallBC",
+        "sequence_length": 1,
+        "public_output_space": "physical",
+        "forward_returns_physical": true,
+        "apply_external_throttle_decode": false,
+        "target_order": [
+          "throttle",
+          "yaw",
+          "pitch",
+          "roll"
+        ],
+        "target_ranges": {
+          "throttle": [
+            0.0,
+            1.0
+          ],
+          "yaw": [
+            -1.0,
+            1.0
+          ],
+          "pitch": [
+            -1.0,
+            1.0
+          ],
+          "roll": [
+            -1.0,
+            1.0
+          ]
+        },
+        "internal_representation": "physical_sigmoid",
+        "internal_throttle_space": "[0, 1]",
+        "internal_throttle_activation": "sigmoid",
+        "internal_throttle_encode": "identity",
+        "internal_throttle_decode": "identity",
+        "internal_output_activations": {
+          "throttle": "sigmoid",
+          "yaw": "tanh",
+          "pitch": "tanh",
+          "roll": "tanh"
+        },
+        "legacy_checkpoint_metadata": true
+      },
+      "normalization": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "computed_on": "train_only",
+        "scale": "0_to_1_rgb"
+      },
+      "best_epoch": 1,
+      "checkpoint_sha256": "14ae00c8dd023089bba7efbfd2f8bfd25fd0061191b04304ffe926310bc22757"
+    }
+  },
+  "predictions_local_parquet": {
+    "test": {
+      "BC-01 V3": {
+        "relpath": "experiments/behavioral_cloning/final_evaluation_e05_i7/predictions/test_bc01_v3_full_seed42_predictions.parquet",
+        "bytes": 80891,
+        "sha256": "bc94435d459c5effa9a87885cb1f9856b08d89080b92a2fb9136bb0529c2f90f",
+        "n_rows": 863
+      },
+      "BC-01 V5-B": {
+        "relpath": "experiments/behavioral_cloning/final_evaluation_e05_i7/predictions/test_bc01_v5b_tanh_seed42_predictions.parquet",
+        "bytes": 81479,
+        "sha256": "4d49e7464cb2237069fb1f80b88d5cbd25531357ff2452bac467740cf8c63ba8",
+        "n_rows": 863
+      },
+      "BC-01 V5-A": {
+        "relpath": "experiments/behavioral_cloning/final_evaluation_e05_i7/predictions/test_bc01_v5a_scale_seed42_predictions.parquet",
+        "bytes": 81116,
+        "sha256": "278902366423d29bc836a2f42b82e828c83d776013ef095124fb2b7636ab23c8",
+        "n_rows": 863
+      },
+      "BC-01 V4-C": {
+        "relpath": "experiments/behavioral_cloning/final_evaluation_e05_i7/predictions/test_bc01_v4c_combined_seed42_predictions.parquet",
+        "bytes": 80916,
+        "sha256": "a75ff74fa01cbecfa919237bac35cf62578699ee5015c14a2d188c2578701adb",
+        "n_rows": 863
+      },
+      "BC-03 MobileNetV3": {
+        "relpath": "experiments/behavioral_cloning/final_evaluation_e05_i7/predictions/test_bc03_mobilenetv3_seed42_predictions.parquet",
+        "bytes": 81088,
+        "sha256": "c41553bd69272566da665dd1dcf1ff609e97509f924509dca2e4ec0723891756",
+        "n_rows": 863
+      }
+    },
+    "ood": {
+      "BC-01 V3": {
+        "relpath": "experiments/behavioral_cloning/final_evaluation_e05_i7/predictions/ood_bc01_v3_full_seed42_predictions.parquet",
+        "bytes": 78583,
+        "sha256": "3bfaf0803d626841323c95f8135325c3b0cb30454b5704853825e0e55979645a",
+        "n_rows": 838
+      },
+      "BC-01 V5-B": {
+        "relpath": "experiments/behavioral_cloning/final_evaluation_e05_i7/predictions/ood_bc01_v5b_tanh_seed42_predictions.parquet",
+        "bytes": 79337,
+        "sha256": "f86c298a59802114eb87199a718c4fa644acbe81a8492e124eea267f4cfb2e43",
+        "n_rows": 838
+      },
+      "BC-01 V5-A": {
+        "relpath": "experiments/behavioral_cloning/final_evaluation_e05_i7/predictions/ood_bc01_v5a_scale_seed42_predictions.parquet",
+        "bytes": 79149,
+        "sha256": "4099fc48e79125041ee04ad20a5fa9953714fe0d8ce362734c370ddf90cc0c39",
+        "n_rows": 838
+      },
+      "BC-01 V4-C": {
+        "relpath": "experiments/behavioral_cloning/final_evaluation_e05_i7/predictions/ood_bc01_v4c_combined_seed42_predictions.parquet",
+        "bytes": 78577,
+        "sha256": "bd84cb5380cb691b5b8b73224738da02dd3b6ab74c78286d0dd58cd5b01065fc",
+        "n_rows": 838
+      },
+      "BC-03 MobileNetV3": {
+        "relpath": "experiments/behavioral_cloning/final_evaluation_e05_i7/predictions/ood_bc03_mobilenetv3_seed42_predictions.parquet",
+        "bytes": 78869,
+        "sha256": "b817120fd04317014152894f608d76efbd4c1635f6517e8e53b6457bc719fb07",
+        "n_rows": 838
+      }
+    }
+  },
+  "generated_artifacts": {
+    "metrics_consolidated_json_sha256": "ccf7717db1150762606a1ad3ead45fc8b3b28f70771380c53257c15e5efe658a",
+    "summary_by_model_csv_sha256": "e30469c03b10bc3c59cf1ae4d8a31266f34352cef95af8af213bbd75e77df028",
+    "metrics_by_axis_csv_sha256": "2b524bbbbc929d98cb84e14e4c26cb29721247b624b89f2103bc84cfa56c376c",
+    "throttle_analysis_csv_sha256": "964ef321217a25e6e971fa739ecad724791f41afe04ac3c22d89f62caf7542c7",
+    "plots_count": 18
+  },
+  "total_time_s": 8.131
+}

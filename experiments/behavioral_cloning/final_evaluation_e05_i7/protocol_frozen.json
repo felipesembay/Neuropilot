@@ -1,0 +1,227 @@
+{
+  "protocol_id": "E05-I7-FINAL-PROTECTED-EVALUATION",
+  "protocol_version": "1.0",
+  "frozen_at_utc": "2026-12-20T19:48:00Z",
+  "frozen_before_holdout_access": true,
+  "reference_commits": [
+    "fd6a793",
+    "603d27e"
+  ],
+  "snapshot": {
+    "snapshot_id": "bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2",
+    "snapshot_relpath": "data/bc_snapshots/bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2",
+    "manifest_digest": "831423ba800279435d8a3ef1dec2aa1ad0662e6175199473308ab9bb8191767d",
+    "target_hz": 20,
+    "resolution_wh": [224, 126]
+  },
+  "protected_populations": {
+    "test": {
+      "split": "test",
+      "session_id": "20261214-161027",
+      "map": "freestyle",
+      "expected_sampled_frames": 863,
+      "role": "In-domain protected test (same simulator map as V3 training, unseen session)"
+    },
+    "ood": {
+      "split": "ood",
+      "session_id": "20261213-162128",
+      "map": "warehouse",
+      "expected_sampled_frames": 838,
+      "role": "Out-of-domain protected evaluation (unseen indoor Warehouse map and unseen session)"
+    }
+  },
+  "frozen_candidates": [
+    {
+      "key": "BC-01 V3",
+      "priority_tier": "priority_operational_candidate",
+      "experiment_id": "BC-01",
+      "run_id": "bc01_v3_full_seed42",
+      "architecture": "CompactCNN",
+      "sequence_length": 1,
+      "seed": 42,
+      "config_relpath": "configs/bc/bc01_v3_full_seed42.json",
+      "config_sha256": "08c10697b1360f7c2cb94937f5732e9a6dcc1a6b629b043574118b171c6a0db7",
+      "checkpoint_relpath": "models/behavioral_cloning/BC-01/bc01_v3_full_seed42/best.pt",
+      "checkpoint_sha256": "e8b6c0bc5e54cf2c082813d928fc55bed85b16343e578c8c596af4e0ae5cbc70",
+      "checkpoint_bytes": 10614255,
+      "best_epoch": 1,
+      "best_val_loss": 0.09429513378396778,
+      "internal_representation": "physical_sigmoid",
+      "public_output_space": "physical",
+      "apply_external_throttle_decode": false,
+      "normalization_policy": "official_snapshot_v3_train_only",
+      "normalization_mean": [0.562217, 0.652098, 0.680809],
+      "normalization_std": [0.269816, 0.173881, 0.233058]
+    },
+    {
+      "key": "BC-01 V5-B",
+      "priority_tier": "priority_operational_candidate",
+      "experiment_id": "BC-01",
+      "run_id": "bc01_v5b_tanh_seed42",
+      "architecture": "CompactCNN",
+      "sequence_length": 1,
+      "seed": 42,
+      "config_relpath": "configs/bc/bc01_v5b_tanh_seed42.json",
+      "config_sha256": "210db34a29a8eb172bdb068df50f06d57b0b4c436187af87a87b0b802f3497c0",
+      "checkpoint_relpath": "models/behavioral_cloning/BC-01/bc01_v5b_tanh_seed42/best.pt",
+      "checkpoint_sha256": "d4658a90b3069d02860499df6e4a3a3ec179165f4ec3ae02656b6868475e84e1",
+      "checkpoint_bytes": 10623535,
+      "best_epoch": 11,
+      "best_val_loss": 0.09533263037470092,
+      "internal_representation": "normalized_tanh",
+      "public_output_space": "physical",
+      "apply_external_throttle_decode": false,
+      "normalization_policy": "official_snapshot_v3_train_only",
+      "normalization_mean": [0.562217, 0.652098, 0.680809],
+      "normalization_std": [0.269816, 0.173881, 0.233058]
+    },
+    {
+      "key": "BC-01 V5-A",
+      "priority_tier": "alternative_candidate",
+      "experiment_id": "BC-01",
+      "run_id": "bc01_v5a_scale_seed42",
+      "architecture": "CompactCNN",
+      "sequence_length": 1,
+      "seed": 42,
+      "config_relpath": "configs/bc/bc01_v5a_scale_seed42.json",
+      "config_sha256": "73ee44168966689a67ddf27ee96d0d311fb6d41803b2f01fd4375c9f8b449cf8",
+      "checkpoint_relpath": "models/behavioral_cloning/BC-01/bc01_v5a_scale_seed42/best.pt",
+      "checkpoint_sha256": "ce5556316afdd8d06de7dc371232b21666be3a7b6bce217b215c1da2a4db8b83",
+      "checkpoint_bytes": 10616431,
+      "best_epoch": 1,
+      "best_val_loss": 0.0946980448953337,
+      "internal_representation": "normalized_sigmoid",
+      "public_output_space": "physical",
+      "apply_external_throttle_decode": false,
+      "normalization_policy": "official_snapshot_v3_train_only",
+      "normalization_mean": [0.562217, 0.652098, 0.680809],
+      "normalization_std": [0.269816, 0.173881, 0.233058]
+    },
+    {
+      "key": "BC-01 V4-C",
+      "priority_tier": "alternative_candidate",
+      "experiment_id": "BC-01",
+      "run_id": "bc01_v4c_combined_seed42",
+      "architecture": "CompactCNN",
+      "sequence_length": 1,
+      "seed": 42,
+      "config_relpath": "configs/bc/bc01_v4c_combined_seed42.json",
+      "config_sha256": "77d829c75c30ff744e03efb6340bfb388c2d310ebf210939d0f7ffed0423afa3",
+      "checkpoint_relpath": "models/behavioral_cloning/BC-01/bc01_v4c_combined_seed42/best.pt",
+      "checkpoint_sha256": "01955a80f0a720262f4ada5812b83f1370ef01e6544ae086dc1013a18057bc80",
+      "checkpoint_bytes": 10616815,
+      "best_epoch": 2,
+      "best_val_loss": 0.10042089822878474,
+      "internal_representation": "physical_sigmoid",
+      "public_output_space": "physical",
+      "apply_external_throttle_decode": false,
+      "normalization_policy": "official_snapshot_v3_train_only",
+      "normalization_mean": [0.562217, 0.652098, 0.680809],
+      "normalization_std": [0.269816, 0.173881, 0.233058]
+    },
+    {
+      "key": "BC-03 MobileNetV3",
+      "priority_tier": "alternative_candidate",
+      "experiment_id": "BC-03",
+      "run_id": "bc03_mobilenetv3_seed42",
+      "architecture": "MobileNetV3SmallBC",
+      "sequence_length": 1,
+      "seed": 42,
+      "config_relpath": "configs/bc/bc03_mobilenetv3_seed42.json",
+      "config_sha256": "bc7b51ac97881e77f0ea7246de5308b16eb10a3597a23218490cae3e38401cc7",
+      "checkpoint_relpath": "models/behavioral_cloning/BC-03/bc03_mobilenetv3_seed42/best.pt",
+      "checkpoint_sha256": "14ae00c8dd023089bba7efbfd2f8bfd25fd0061191b04304ffe926310bc22757",
+      "checkpoint_bytes": 11579927,
+      "best_epoch": 1,
+      "best_val_loss": 0.09301685029486088,
+      "internal_representation": "physical_sigmoid",
+      "public_output_space": "physical",
+      "apply_external_throttle_decode": false,
+      "normalization_policy": "imagenet_official",
+      "normalization_mean": [0.485, 0.456, 0.406],
+      "normalization_std": [0.229, 0.224, 0.225]
+    }
+  ],
+  "baselines": [
+    {
+      "key": "BC-00A Neutral",
+      "category": "non_visual_constant_baseline",
+      "fit_split": "train_v3_only",
+      "description": "Constant neutral command [0.5, 0.0, 0.0, 0.0]"
+    },
+    {
+      "key": "BC-00B Mean",
+      "category": "non_visual_constant_baseline",
+      "fit_split": "train_v3_only",
+      "description": "Constant mean command fitted exclusively on V3 train targets"
+    },
+    {
+      "key": "BC-00C Median",
+      "category": "non_visual_constant_baseline",
+      "fit_split": "train_v3_only",
+      "description": "Constant median command fitted exclusively on V3 train targets"
+    },
+    {
+      "key": "BC-00D Persistence",
+      "category": "diagnostic_temporal_reference_not_operational_visual_model",
+      "fit_split": "none_causal_t_minus_1",
+      "description": "Strictly causal intrasegment human action at t-1 (diagnostic autocorrelation reference only; NOT an equivalent operational visual policy)"
+    }
+  ],
+  "metrics_and_criteria": {
+    "active_threshold": 0.05,
+    "axis_centers": {
+      "throttle": 0.5,
+      "yaw": 0.0,
+      "pitch": 0.0,
+      "roll": 0.0
+    },
+    "event_tolerance_ms": 150.0,
+    "collapse_std_ratio_threshold": 0.25,
+    "intermediate_throttle_range": [0.25, 0.75],
+    "metrics": [
+      "mae",
+      "rmse",
+      "bias",
+      "r2",
+      "pearson_r",
+      "active_mae",
+      "neutral_mae",
+      "active_precision",
+      "active_recall",
+      "active_f1",
+      "event_f1_150ms",
+      "direction_accuracy_on_true_active",
+      "false_activation_rate",
+      "pred_to_true_std_ratio",
+      "action_onset_delay_ms",
+      "saturation_pred_low_frac",
+      "saturation_pred_high_frac",
+      "command_distribution_quantiles",
+      "intermediate_throttle_mae",
+      "throttle_rising_falling_direction_accuracy"
+    ],
+    "inference_contract": {
+      "loader": "neuropilot.bc.training.trainer.load_model_from_checkpoint",
+      "public_output_space": "physical",
+      "double_decode_forbidden": true,
+      "eval_mode_no_grad": true,
+      "precision": "FP32_deterministic_eval"
+    },
+    "comparison_rules": [
+      "Evaluate test (Freestyle) and ood (Warehouse) strictly separately.",
+      "Do not select checkpoints or modify candidate list based on holdout results.",
+      "Distinguish BC-00D Persistence strictly as a diagnostic temporal reference, never as an operational visual competitor.",
+      "Do not treat autocorrelated 20 Hz frames as statistically independent observations; no classical p-value superiority claims.",
+      "Do not equate offline imitation metrics with closed-loop autonomous flight capability."
+    ]
+  },
+  "methodological_limitations": [
+    "Prior exploratory dataset assessment (E05-I1) inspected aggregate characteristics of sessions 20261214-161027 and 20261213-162128; however, neither session was ever used for training, RGB normalization, hyperparameter tuning, or checkpoint selection.",
+    "All 5 neural candidates are evaluated at single seed (seed=42); no inter-seed variance estimate exists for V4-C, V5-A, V5-B, or BC-03.",
+    "Each protected split consists of a single flight session (863 frames in test Freestyle; 838 frames in ood Warehouse), limiting statistical generalization.",
+    "BC-03 MobileNetV3 uses Global Average Pooling (avgpool) and lacks an inference latency benchmark (MEDIUM-3 / MEDIUM-4).",
+    "V5-B was selected at best_epoch=11 (6,303 updates) with Rev. v2.1 normalized overfitting ratio 2.0485, vs epoch 1 (573 updates) for V3/V5-A/BC-03 and epoch 2 (1,146 updates) for V4-C.",
+    "Offline open-loop evaluation does not capture closed-loop covariate shift, simulator physics feedback, or motor audio cues."
+  ]
+}

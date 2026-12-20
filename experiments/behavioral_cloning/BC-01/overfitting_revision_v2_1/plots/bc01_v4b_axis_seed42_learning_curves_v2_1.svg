@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="680" viewBox="0 0 900 680" style="background:#ffffff;font-family:sans-serif;">
+<text x="450.0" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">BC-01 / bc01_v4b_axis_seed42 — Curvas de Aprendizado [Rev. v2.1 — Escalas Separadas]</text>
+<rect x="82" y="68" width="770" height="235" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="467.0" y="60" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">Perda Fisica Nao Ponderada Equivalente (Criterio Oficial de Selecao best.pt)</text>
+<line x1="82" y1="303.0" x2="852" y2="303.0" stroke="#e2e8f0"/>
+<text x="74" y="307.0" text-anchor="end" font-size="11" fill="#475569">0.0000</text>
+<line x1="82" y1="244.2" x2="852" y2="244.2" stroke="#e2e8f0"/>
+<text x="74" y="248.2" text-anchor="end" font-size="11" fill="#475569">0.0336</text>
+<line x1="82" y1="185.5" x2="852" y2="185.5" stroke="#e2e8f0"/>
+<text x="74" y="189.5" text-anchor="end" font-size="11" fill="#475569">0.0673</text>
+<line x1="82" y1="126.8" x2="852" y2="126.8" stroke="#e2e8f0"/>
+<text x="74" y="130.8" text-anchor="end" font-size="11" fill="#475569">0.1009</text>
+<line x1="82" y1="68.0" x2="852" y2="68.0" stroke="#e2e8f0"/>
+<text x="74" y="72.0" text-anchor="end" font-size="11" fill="#475569">0.1346</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.2" points="82.0,103.8 133.3,132.2 184.7,152.4 236.0,166.7 287.3,177.7 338.7,186.5 390.0,194.1 441.3,208.4 492.7,215.3 544.0,220.5 595.3,224.5 646.7,228.5 698.0,232.0 749.3,239.1 800.7,242.1 852.0,244.0"/>
+<polyline fill="none" stroke="#dc2626" stroke-width="2.2" points="82.0,134.4 133.3,129.1 184.7,124.3 236.0,127.6 287.3,121.1 338.7,128.1 390.0,119.9 441.3,112.0 492.7,110.9 544.0,107.5 595.3,100.9 646.7,103.2 698.0,96.6 749.3,103.3 800.7,96.1 852.0,93.2"/>
+<line x1="82.0" y1="68" x2="82.0" y2="303" stroke="#059669" stroke-dasharray="4,3"/>
+<circle cx="82.0" cy="134.4" r="4.5" fill="#059669"/>
+<text x="88.0" y="126.4" font-size="11" font-weight="bold" fill="#059669">Best ep 1: 0.0966</text>
+<text x="82" y="319" font-size="11" fill="#475569">Epoch 1</text>
+<text x="852" y="319" text-anchor="end" font-size="11" fill="#475569">Epoch 16</text>
+<text x="20" y="185.5" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 20 185.5)">SmoothL1 (unw.)</text>
+<line x1="82" y1="337" x2="102" y2="337" stroke="#2563eb" stroke-width="2.5"/>
+<text x="108" y="341" font-size="11" fill="#1e293b">Train Unweighted Loss</text>
+<line x1="273" y1="337" x2="293" y2="337" stroke="#dc2626" stroke-width="2.5"/>
+<text x="299" y="341" font-size="11" fill="#1e293b">Val Unweighted Loss (best.pt)</text>
+<rect x="82" y="382" width="770" height="235" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="467.0" y="374" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">Perda Ponderada Equivalente (Espaco de Otimizacao V4)</text>
+<line x1="82" y1="617.0" x2="852" y2="617.0" stroke="#e2e8f0"/>
+<text x="74" y="621.0" text-anchor="end" font-size="11" fill="#475569">0.0000</text>
+<line x1="82" y1="558.2" x2="852" y2="558.2" stroke="#e2e8f0"/>
+<text x="74" y="562.2" text-anchor="end" font-size="11" fill="#475569">0.0346</text>
+<line x1="82" y1="499.5" x2="852" y2="499.5" stroke="#e2e8f0"/>
+<text x="74" y="503.5" text-anchor="end" font-size="11" fill="#475569">0.0692</text>
+<line x1="82" y1="440.8" x2="852" y2="440.8" stroke="#e2e8f0"/>
+<text x="74" y="444.8" text-anchor="end" font-size="11" fill="#475569">0.1038</text>
+<line x1="82" y1="382.0" x2="852" y2="382.0" stroke="#e2e8f0"/>
+<text x="74" y="386.0" text-anchor="end" font-size="11" fill="#475569">0.1384</text>
+<polyline fill="none" stroke="#0891b2" stroke-width="2.2" points="82.0,444.0 133.3,463.2 184.7,476.8 236.0,486.7 287.3,494.8 338.7,501.8 390.0,508.5 441.3,521.3 492.7,527.9 544.0,533.2 595.3,537.4 646.7,541.5 698.0,545.4 749.3,552.3 800.7,555.4 852.0,557.6"/>
+<polyline fill="none" stroke="#d97706" stroke-width="2.2" points="82.0,455.1 133.3,451.9 184.7,448.5 236.0,449.7 287.3,443.6 338.7,448.9 390.0,439.3 441.3,429.2 492.7,429.8 544.0,426.2 595.3,419.1 646.7,420.7 698.0,412.3 749.3,420.1 800.7,409.9 852.0,407.2"/>
+<line x1="82.0" y1="382" x2="82.0" y2="617" stroke="#059669" stroke-dasharray="4,3"/>
+<circle cx="82.0" cy="455.1" r="4.5" fill="#059669"/>
+<text x="88.0" y="447.1" font-size="11" font-weight="bold" fill="#059669">Best ep 1: 0.0954</text>
+<text x="82" y="633" font-size="11" fill="#475569">Epoch 1</text>
+<text x="852" y="633" text-anchor="end" font-size="11" fill="#475569">Epoch 16</text>
+<text x="20" y="499.5" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 20 499.5)">SmoothL1 (weighted)</text>
+<line x1="82" y1="651" x2="102" y2="651" stroke="#0891b2" stroke-width="2.5"/>
+<text x="108" y="655" font-size="11" fill="#1e293b">Train Weighted Loss</text>
+<line x1="259" y1="651" x2="279" y2="651" stroke="#d97706" stroke-width="2.5"/>
+<text x="285" y="655" font-size="11" fill="#1e293b">Val Weighted Loss (diag.)</text>
+</svg>

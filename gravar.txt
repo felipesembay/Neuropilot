@@ -1,4 +1,12 @@
+# Comandos operacionais (executar a partir da raiz do repositório NeuroPilot)
+
 .venv/bin/python scripts/record_session.py record \
     --name demo_001_warehouse \
     --duration 300 \
     --region 0,0,1920,1080
+
+
+# Build do frontend e execução do Dataset Explorer
+npm --prefix frontend run build
+
+.venv/bin/python -B scripts/dataset_explorer.py

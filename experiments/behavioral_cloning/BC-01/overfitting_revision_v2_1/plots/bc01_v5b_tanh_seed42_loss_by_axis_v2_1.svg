@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="590" viewBox="0 0 920 590" style="background:#ffffff;font-family:sans-serif;">
+<text x="460.0" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">BC-01 / bc01_v5b_tanh_seed42 — Loss por Eixo [Rev. v2.1]</text>
+<rect x="65" y="62" width="385" height="195" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="257.5" y="54" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">Loss — throttle (val fisica; train norm. omitido)</text>
+<line x1="65" y1="257.0" x2="450" y2="257.0" stroke="#e2e8f0"/>
+<text x="59" y="261.0" text-anchor="end" font-size="10" fill="#475569">0.000</text>
+<line x1="65" y1="159.5" x2="450" y2="159.5" stroke="#e2e8f0"/>
+<text x="59" y="163.5" text-anchor="end" font-size="10" fill="#475569">0.095</text>
+<line x1="65" y1="62.0" x2="450" y2="62.0" stroke="#e2e8f0"/>
+<text x="59" y="66.0" text-anchor="end" font-size="10" fill="#475569">0.191</text>
+<polyline fill="none" stroke="#dc2626" stroke-width="1.8" points="65.0,91.7 80.4,105.2 95.8,93.2 111.2,95.2 126.6,99.8 142.0,110.7 157.4,109.1 172.8,117.1 188.2,113.8 203.6,120.8 219.0,121.3 234.4,113.1 249.8,115.4 265.2,87.4 280.6,113.5 296.0,102.0 311.4,90.4 326.8,103.5 342.2,108.1 357.6,108.1 373.0,109.5 388.4,108.2 403.8,114.2 419.2,114.5 434.6,110.9 450.0,107.0"/>
+<text x="73" y="78" font-size="10" fill="#64748b">Escalas distintas: train em [-1,1], val em [0,1]</text>
+<text x="65" y="271" font-size="10" fill="#475569">1</text>
+<text x="450" y="271" text-anchor="end" font-size="10" fill="#475569">26</text>
+<rect x="495" y="62" width="385" height="195" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="687.5" y="54" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">Loss — yaw (unweighted)</text>
+<line x1="495" y1="257.0" x2="880" y2="257.0" stroke="#e2e8f0"/>
+<text x="489" y="261.0" text-anchor="end" font-size="10" fill="#475569">0.000</text>
+<line x1="495" y1="159.5" x2="880" y2="159.5" stroke="#e2e8f0"/>
+<text x="489" y="163.5" text-anchor="end" font-size="10" fill="#475569">0.078</text>
+<line x1="495" y1="62.0" x2="880" y2="62.0" stroke="#e2e8f0"/>
+<text x="489" y="66.0" text-anchor="end" font-size="10" fill="#475569">0.157</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="1.8" points="495.0,87.4 510.4,101.2 525.8,115.5 541.2,128.7 556.6,141.7 572.0,150.9 587.4,159.4 602.8,166.8 618.2,173.4 633.6,179.9 649.0,184.6 664.4,189.7 679.8,193.0 695.2,197.5 710.6,200.7 726.0,202.6 741.4,205.0 756.8,213.4 772.2,218.1 787.6,219.4 803.0,220.5 818.4,221.5 833.8,222.3 849.2,226.1 864.6,227.7 880.0,228.3"/>
+<polyline fill="none" stroke="#dc2626" stroke-width="1.8" points="495.0,196.4 510.4,189.5 525.8,191.7 541.2,190.6 556.6,192.5 572.0,182.2 587.4,178.8 602.8,178.1 618.2,167.9 633.6,177.9 649.0,190.4 664.4,176.1 679.8,176.6 695.2,190.9 710.6,181.1 726.0,181.1 741.4,174.9 756.8,181.7 772.2,180.3 787.6,185.5 803.0,186.4 818.4,181.8 833.8,185.0 849.2,186.5 864.6,183.3 880.0,181.0"/>
+<text x="495" y="271" font-size="10" fill="#475569">1</text>
+<text x="880" y="271" text-anchor="end" font-size="10" fill="#475569">26</text>
+<rect x="65" y="322" width="385" height="195" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="257.5" y="314" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">Loss — pitch (unweighted)</text>
+<line x1="65" y1="517.0" x2="450" y2="517.0" stroke="#e2e8f0"/>
+<text x="59" y="521.0" text-anchor="end" font-size="10" fill="#475569">0.000</text>
+<line x1="65" y1="419.5" x2="450" y2="419.5" stroke="#e2e8f0"/>
+<text x="59" y="423.5" text-anchor="end" font-size="10" fill="#475569">0.116</text>
+<line x1="65" y1="322.0" x2="450" y2="322.0" stroke="#e2e8f0"/>
+<text x="59" y="326.0" text-anchor="end" font-size="10" fill="#475569">0.232</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="1.8" points="65.0,438.5 80.4,439.5 95.8,439.7 111.2,440.0 126.6,440.3 142.0,440.9 157.4,441.5 172.8,442.5 188.2,443.7 203.6,445.4 219.0,447.3 234.4,449.3 249.8,451.5 265.2,454.0 280.6,456.0 296.0,458.6 311.4,461.2 326.8,466.6 342.2,469.1 357.6,471.5 373.0,472.8 388.4,474.5 403.8,476.0 419.2,479.3 434.6,480.7 450.0,481.7"/>
+<polyline fill="none" stroke="#dc2626" stroke-width="1.8" points="65.0,398.4 80.4,400.4 95.8,400.2 111.2,399.7 126.6,399.2 142.0,398.7 157.4,396.6 172.8,398.0 188.2,395.5 203.6,392.3 219.0,393.1 234.4,387.1 249.8,382.1 265.2,381.3 280.6,377.0 296.0,376.4 311.4,372.5 326.8,370.9 342.2,367.1 357.6,362.4 373.0,366.1 388.4,359.9 403.8,360.5 419.2,354.3 434.6,347.4 450.0,349.4"/>
+<text x="65" y="531" font-size="10" fill="#475569">1</text>
+<text x="450" y="531" text-anchor="end" font-size="10" fill="#475569">26</text>
+<rect x="495" y="322" width="385" height="195" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="687.5" y="314" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">Loss — roll (unweighted)</text>
+<line x1="495" y1="517.0" x2="880" y2="517.0" stroke="#e2e8f0"/>
+<text x="489" y="521.0" text-anchor="end" font-size="10" fill="#475569">0.000</text>
+<line x1="495" y1="419.5" x2="880" y2="419.5" stroke="#e2e8f0"/>
+<text x="489" y="423.5" text-anchor="end" font-size="10" fill="#475569">0.050</text>
+<line x1="495" y1="322.0" x2="880" y2="322.0" stroke="#e2e8f0"/>
+<text x="489" y="326.0" text-anchor="end" font-size="10" fill="#475569">0.099</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="1.8" points="495.0,395.0 510.4,397.8 525.8,398.2 541.2,398.8 556.6,399.5 572.0,400.1 587.4,401.1 602.8,402.2 618.2,403.6 633.6,405.2 649.0,407.3 664.4,409.1 679.8,411.9 695.2,415.1 710.6,418.0 726.0,421.3 741.4,424.9 756.8,431.2 772.2,434.6 787.6,436.9 803.0,439.8 818.4,441.5 833.8,444.7 849.2,448.4 864.6,450.6 880.0,452.8"/>
+<polyline fill="none" stroke="#dc2626" stroke-width="1.8" points="495.0,427.0 510.4,425.9 525.8,428.2 541.2,427.0 556.6,427.9 572.0,424.3 587.4,428.8 602.8,429.4 618.2,421.2 633.6,420.1 649.0,423.4 664.4,418.6 679.8,405.7 695.2,417.6 710.6,406.1 726.0,402.9 741.4,393.0 756.8,382.5 772.2,400.0 787.6,389.9 803.0,374.9 818.4,364.4 833.8,353.3 849.2,375.8 864.6,347.4 880.0,353.3"/>
+<text x="495" y="531" font-size="10" fill="#475569">1</text>
+<text x="880" y="531" text-anchor="end" font-size="10" fill="#475569">26</text>
+<line x1="65" y1="566" x2="83" y2="566" stroke="#2563eb" stroke-width="2.5"/>
+<text x="89" y="570" font-size="12" fill="#1e293b">Train (unweighted)</text>
+<line x1="275" y1="566" x2="293" y2="566" stroke="#dc2626" stroke-width="2.5"/>
+<text x="299" y="570" font-size="12" fill="#1e293b">Validation (physical unweighted)</text>
+</svg>

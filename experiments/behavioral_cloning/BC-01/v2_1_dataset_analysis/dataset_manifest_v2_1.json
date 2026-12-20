@@ -1,0 +1,1116 @@
+{
+  "manifest_schema_version": "1.0",
+  "snapshot_id": "bc01_freestyle_first_v2_1_20hz_224x126_accb7c5cf60f",
+  "content_fingerprint": "accb7c5cf60f",
+  "created_at_utc": "2026-12-16T00:15:02Z",
+  "experiment_id": "BC-01",
+  "experiment_name": "bc01_freestyle_first_v2_1",
+  "config": {
+    "config_version": "1.0",
+    "experiment_id": "BC-01",
+    "experiment_name": "bc01_freestyle_first_v2_1",
+    "description": "Configuracao incremental do dataset BC-01 V2.1 (Freestyle-first): adiciona a sessao Freestyle oficialmente elegivel v2_takeoff_landing_01 ao treino, mantendo validacao historica i5_c_controlled, holdouts test/ood bloqueados e excluindo testes E03, v2_takeoff_landing_02 (revisao semantica pendente + mapa Forest) e v2_takeoff_landing_03_warehouse (reprovada tecnicamente por local_fps_below_minimum + mapa Warehouse).",
+    "sessions_root": "data/sessions",
+    "snapshots_root": "data/bc_snapshots",
+    "seed": 42,
+    "splits": {
+      "train": [
+        "demo_002_freestyle",
+        "i5_d_freeflight",
+        "v2_takeoff_landing_01"
+      ],
+      "val": [
+        "i5_c_controlled"
+      ],
+      "test": [
+        "20261214-161027"
+      ],
+      "ood": [
+        "20261213-162128"
+      ],
+      "excluded": [
+        "i5_a_idle_r2",
+        "i5_b_axes",
+        "i5_b_axes_r2",
+        "i5_b_roll",
+        "v2_takeoff_landing_02",
+        "v2_takeoff_landing_03_warehouse"
+      ]
+    },
+    "session_maps": {
+      "demo_002_freestyle": "freestyle",
+      "i5_d_freeflight": "freestyle",
+      "v2_takeoff_landing_01": "freestyle",
+      "i5_c_controlled": "freestyle",
+      "20261214-161027": "freestyle",
+      "20261213-162128": "warehouse",
+      "i5_a_idle_r2": "warehouse",
+      "i5_b_axes": "warehouse",
+      "i5_b_axes_r2": "warehouse",
+      "i5_b_roll": "freestyle",
+      "v2_takeoff_landing_02": "forest",
+      "v2_takeoff_landing_03_warehouse": "warehouse"
+    },
+    "preprocessing": {
+      "width": 224,
+      "height": 126,
+      "preserve_aspect_ratio": true,
+      "color_space": "RGB",
+      "storage_format": "npy_uint8",
+      "augmentations": []
+    },
+    "sampling": {
+      "target_hz": 20,
+      "sequence_length": 1,
+      "selection_rule": "nearest_grid_half_60hz_tolerance",
+      "allow_padding": false
+    },
+    "dataloader": {
+      "batch_size": 64,
+      "num_workers": 4,
+      "pin_memory": false,
+      "drop_last_train": false,
+      "shuffle_train": true,
+      "shuffle_eval": false
+    }
+  },
+  "target_order": [
+    "throttle",
+    "yaw",
+    "pitch",
+    "roll"
+  ],
+  "target_ranges": {
+    "throttle": [
+      0.0,
+      1.0
+    ],
+    "yaw": [
+      -1.0,
+      1.0
+    ],
+    "pitch": [
+      -1.0,
+      1.0
+    ],
+    "roll": [
+      -1.0,
+      1.0
+    ]
+  },
+  "normalization": {
+    "mean": [
+      0.555162,
+      0.653373,
+      0.684334
+    ],
+    "std": [
+      0.259143,
+      0.172951,
+      0.243476
+    ],
+    "computed_on": "train_only",
+    "scale": "0_to_1_rgb"
+  },
+  "effective_samples_by_split": {
+    "train": {
+      "60Hz": {
+        "T=1": 39622,
+        "T=4": 39613,
+        "T=8": 39601,
+        "T=16": 39577
+      },
+      "30Hz": {
+        "T=1": 19811,
+        "T=4": 19802,
+        "T=8": 19790,
+        "T=16": 19766
+      },
+      "20Hz": {
+        "T=1": 13209,
+        "T=4": 13200,
+        "T=8": 13188,
+        "T=16": 13164
+      },
+      "15Hz": {
+        "T=1": 9906,
+        "T=4": 9897,
+        "T=8": 9885,
+        "T=16": 9861
+      },
+      "10Hz": {
+        "T=1": 6605,
+        "T=4": 6596,
+        "T=8": 6584,
+        "T=16": 6560
+      }
+    },
+    "val": {
+      "60Hz": {
+        "T=1": 1804,
+        "T=4": 1801,
+        "T=8": 1797,
+        "T=16": 1789
+      },
+      "30Hz": {
+        "T=1": 902,
+        "T=4": 899,
+        "T=8": 895,
+        "T=16": 887
+      },
+      "20Hz": {
+        "T=1": 602,
+        "T=4": 599,
+        "T=8": 595,
+        "T=16": 587
+      },
+      "15Hz": {
+        "T=1": 451,
+        "T=4": 448,
+        "T=8": 444,
+        "T=16": 436
+      },
+      "10Hz": {
+        "T=1": 301,
+        "T=4": 298,
+        "T=8": 294,
+        "T=16": 286
+      }
+    },
+    "test": {
+      "60Hz": {
+        "T=1": 2589,
+        "T=4": 2586,
+        "T=8": 2582,
+        "T=16": 2574
+      },
+      "30Hz": {
+        "T=1": 1295,
+        "T=4": 1292,
+        "T=8": 1288,
+        "T=16": 1280
+      },
+      "20Hz": {
+        "T=1": 863,
+        "T=4": 860,
+        "T=8": 856,
+        "T=16": 848
+      },
+      "15Hz": {
+        "T=1": 648,
+        "T=4": 645,
+        "T=8": 641,
+        "T=16": 633
+      },
+      "10Hz": {
+        "T=1": 432,
+        "T=4": 429,
+        "T=8": 425,
+        "T=16": 417
+      }
+    },
+    "ood": {
+      "60Hz": {
+        "T=1": 2515,
+        "T=4": 2512,
+        "T=8": 2508,
+        "T=16": 2500
+      },
+      "30Hz": {
+        "T=1": 1256,
+        "T=4": 1253,
+        "T=8": 1249,
+        "T=16": 1241
+      },
+      "20Hz": {
+        "T=1": 838,
+        "T=4": 835,
+        "T=8": 831,
+        "T=16": 823
+      },
+      "15Hz": {
+        "T=1": 629,
+        "T=4": 626,
+        "T=8": 622,
+        "T=16": 614
+      },
+      "10Hz": {
+        "T=1": 419,
+        "T=4": 416,
+        "T=8": 412,
+        "T=16": 404
+      }
+    }
+  },
+  "sessions": [
+    {
+      "session_id": "demo_002_freestyle",
+      "split": "train",
+      "map": "freestyle",
+      "map_in_metadata": null,
+      "schema_version": "1.4",
+      "started_at": "2026-12-13T02:12:31.633274+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.999,
+      "duration_s": 300.15599926,
+      "session_status": "completed",
+      "technical_status": "approved",
+      "semantic_review": "approved",
+      "eligible_for_training": true,
+      "semantic_content_digest": "88f45bd156dd172d0b9547aaf9e12cf10e359cad987cfa9601ebb337b28f44cf",
+      "approved_digest": "88f45bd156dd172d0b9547aaf9e12cf10e359cad987cfa9601ebb337b28f44cf",
+      "original_session_id": "demo_002_freestyle",
+      "original_mp4_sha256": "11e08618407341e66c006f86961005cd7f22f116cdb3b99caae9e8bd7cecd00f",
+      "has_physical_cuts": false,
+      "total_frames": 18010,
+      "eligible_frames": 18010,
+      "continuous_segments": 1,
+      "segments": [
+        {
+          "segment_id": 0,
+          "first_frame_id": 0,
+          "last_frame_id": 18009,
+          "eligible_count": 18010,
+          "sampled_count": 6004,
+          "start_ns": 45142263752972,
+          "end_ns": 45442419752232
+        }
+      ],
+      "sampled_frames": 6004,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 831200944,
+          "sha256": "11e08618407341e66c006f86961005cd7f22f116cdb3b99caae9e8bd7cecd00f"
+        },
+        "frames.parquet": {
+          "bytes": 1053151,
+          "sha256": "265b3f9c824ef6d0b5e1f83a073ed528b8e88bf96019d1c64e0fe35dba283677"
+        },
+        "actions.parquet": {
+          "bytes": 4415368,
+          "sha256": "619c2400c7b9e096ce1eacc15317303654029cb81845d4beaadc5894761311e3"
+        },
+        "dataset.parquet": {
+          "bytes": 1978495,
+          "sha256": "f170cc5470b37145c02b34d7417b39e2ecdc989a363076da203dbf255eac7803"
+        },
+        "capture_evidence.json": {
+          "bytes": 4883,
+          "sha256": "27b5f3d12ab21ec0dac41d10c4f22ecb2ea3bb829304f99b8a11d2fee01d7720"
+        },
+        "metadata.json": {
+          "bytes": 5156,
+          "sha256": "a1689b71c2066a4a4321ec655d19de25d13e4328f0f29f7d5989e06854fff5b6"
+        },
+        "quality_report.json": {
+          "bytes": 9829,
+          "sha256": "2d2cd3a487906153476f1f2316fc8aed7dfd5a4a123018379698938687c176fa"
+        },
+        "annotations.jsonl": {
+          "bytes": 193,
+          "sha256": "65a5c3274bf794877597e4d07061914d12f7e970f1f2cc6cede6996708b5f793"
+        }
+      },
+      "snapshot_frame_file": "frames_demo_002_freestyle.npy"
+    },
+    {
+      "session_id": "i5_d_freeflight",
+      "split": "train",
+      "map": "freestyle",
+      "map_in_metadata": null,
+      "schema_version": "1.4",
+      "started_at": "2026-12-13T01:15:35.194790+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.999,
+      "duration_s": 60.117817199,
+      "session_status": "completed",
+      "technical_status": "approved",
+      "semantic_review": "approved",
+      "eligible_for_training": true,
+      "semantic_content_digest": "213a3b99d7751f56ff5ba5711b509dc2d1a753b5cc7f5ea0832f2f3f8a4825fb",
+      "approved_digest": "213a3b99d7751f56ff5ba5711b509dc2d1a753b5cc7f5ea0832f2f3f8a4825fb",
+      "original_session_id": "i5_d_freeflight",
+      "original_mp4_sha256": "6c6d71b4c36035d21eea132e2eb872b1c3a6429cf527f2dc5d470ea5cad9978c",
+      "has_physical_cuts": false,
+      "total_frames": 3608,
+      "eligible_frames": 3608,
+      "continuous_segments": 1,
+      "segments": [
+        {
+          "segment_id": 0,
+          "first_frame_id": 0,
+          "last_frame_id": 3607,
+          "eligible_count": 3608,
+          "sampled_count": 1203,
+          "start_ns": 41725840196958,
+          "end_ns": 41785958014157
+        }
+      ],
+      "sampled_frames": 1203,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 241551358,
+          "sha256": "6c6d71b4c36035d21eea132e2eb872b1c3a6429cf527f2dc5d470ea5cad9978c"
+        },
+        "frames.parquet": {
+          "bytes": 215215,
+          "sha256": "4149a16b4867156c91d41d96e2c0d25aedccb892efac8ec5a1c4425622f22ffb"
+        },
+        "actions.parquet": {
+          "bytes": 905102,
+          "sha256": "ce5d45436bc868b705e0481478ac32c099448aa4e30ee1318d5989660036f1ab"
+        },
+        "dataset.parquet": {
+          "bytes": 407366,
+          "sha256": "d6ea993b97c9a07a585e614f525de9108e51f5e1072c2cc0019ab4bfbaaa28c8"
+        },
+        "capture_evidence.json": {
+          "bytes": 4887,
+          "sha256": "06e53fb2089ea01abc51e57a55d2e34a89f90b8e4087ac82e6f037265da9d9ca"
+        },
+        "metadata.json": {
+          "bytes": 5174,
+          "sha256": "c61dbac55e083671f1bf307b36c700a4fe6b7bc64e7a2734cdd9ce283003db18"
+        },
+        "quality_report.json": {
+          "bytes": 9816,
+          "sha256": "fd2004e59a9e1e53bbe46244e401e294395a2bf78d87a6a4fbe843a00b9bbf5f"
+        },
+        "annotations.jsonl": {
+          "bytes": 190,
+          "sha256": "3cf9b6529c816b1d2a7298c6c2024faeb198a30aadf25ff7ac0aef6e95513d38"
+        }
+      },
+      "snapshot_frame_file": "frames_i5_d_freeflight.npy"
+    },
+    {
+      "session_id": "v2_takeoff_landing_01",
+      "split": "train",
+      "map": "freestyle",
+      "map_in_metadata": null,
+      "schema_version": "1.4",
+      "started_at": "2026-12-15T18:47:46.763233+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.999,
+      "duration_s": 300.056003076,
+      "session_status": "completed",
+      "technical_status": "approved",
+      "semantic_review": "approved",
+      "eligible_for_training": true,
+      "semantic_content_digest": "9589df966c543affa068afe9a1faf572cb3a6fceee439df242d80e88e00b461f",
+      "approved_digest": "9589df966c543affa068afe9a1faf572cb3a6fceee439df242d80e88e00b461f",
+      "original_session_id": "v2_takeoff_landing_01",
+      "original_mp4_sha256": "40f51545f87151bab517c7bfb521c0076d8b3797ec7539fa795c9ac16e16e22a",
+      "has_physical_cuts": false,
+      "total_frames": 18004,
+      "eligible_frames": 18004,
+      "continuous_segments": 1,
+      "segments": [
+        {
+          "segment_id": 0,
+          "first_frame_id": 0,
+          "last_frame_id": 18003,
+          "eligible_count": 18004,
+          "sampled_count": 6002,
+          "start_ns": 19912332945856,
+          "end_ns": 20212388948932
+        }
+      ],
+      "sampled_frames": 6002,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 872060610,
+          "sha256": "40f51545f87151bab517c7bfb521c0076d8b3797ec7539fa795c9ac16e16e22a"
+        },
+        "frames.parquet": {
+          "bytes": 1058607,
+          "sha256": "93f6a3f1bdcd3f0cbdc3103bb8303c3d4bdde6a6f205d71d6653183085502cdf"
+        },
+        "actions.parquet": {
+          "bytes": 4556360,
+          "sha256": "563355022a286cb0876cd007d8a0f6ff9683a1f1f5fb0dfdc5fd698cda509cfa"
+        },
+        "dataset.parquet": {
+          "bytes": 2003376,
+          "sha256": "6012e1401b6c12508e72d8096a846932d4546248e614d01c3593c2814dd80904"
+        },
+        "capture_evidence.json": {
+          "bytes": 4895,
+          "sha256": "3639b816c21bba674fce2e6a94083e77a44c83761ce91856be512ff8a973702b"
+        },
+        "metadata.json": {
+          "bytes": 5162,
+          "sha256": "516eaee5b24e3c04c7e8efc4c7d5fe6ba1f6bbcb9930f19cb59ce56c690a2add"
+        },
+        "quality_report.json": {
+          "bytes": 9845,
+          "sha256": "0cf97f4f6c460d901c69e0044ae3d36474880d4097387134e97c046ac744152b"
+        },
+        "annotations.jsonl": {
+          "bytes": 196,
+          "sha256": "a3524067d8717aa2652ac75e965a430061537e21ee85643b881e71394dd32bdd"
+        }
+      },
+      "snapshot_frame_file": "frames_v2_takeoff_landing_01.npy"
+    },
+    {
+      "session_id": "i5_c_controlled",
+      "split": "val",
+      "map": "freestyle",
+      "map_in_metadata": null,
+      "schema_version": "1.4",
+      "started_at": "2026-12-13T01:12:45.085271+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.999,
+      "duration_s": 30.05060207,
+      "session_status": "completed",
+      "technical_status": "approved",
+      "semantic_review": "approved",
+      "eligible_for_training": true,
+      "semantic_content_digest": "c947e55ca8a70fc125a8dc1b0bb5d3ecf38c39e25534fc885a4f90122c1607d9",
+      "approved_digest": "c947e55ca8a70fc125a8dc1b0bb5d3ecf38c39e25534fc885a4f90122c1607d9",
+      "original_session_id": "i5_c_controlled",
+      "original_mp4_sha256": "c3c55e40b52dbe686c1422353bf6e258149a93fb7955fec985fbdb8a5ed29f1c",
+      "has_physical_cuts": false,
+      "total_frames": 1804,
+      "eligible_frames": 1804,
+      "continuous_segments": 1,
+      "segments": [
+        {
+          "segment_id": 0,
+          "first_frame_id": 0,
+          "last_frame_id": 1803,
+          "eligible_count": 1804,
+          "sampled_count": 602,
+          "start_ns": 41555717673071,
+          "end_ns": 41585768275141
+        }
+      ],
+      "sampled_frames": 602,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 61233421,
+          "sha256": "c3c55e40b52dbe686c1422353bf6e258149a93fb7955fec985fbdb8a5ed29f1c"
+        },
+        "frames.parquet": {
+          "bytes": 108130,
+          "sha256": "9966e1da228fadf1f96cec22bf75ee03e09cd752032e9fc63ec1d55ec8049fc0"
+        },
+        "actions.parquet": {
+          "bytes": 427889,
+          "sha256": "076cdbaaa73f2aed1a2fa845f575f113c14969961bcb7c0568d2d2e7d637acb9"
+        },
+        "dataset.parquet": {
+          "bytes": 200167,
+          "sha256": "9b290c6bd2571a134f1b3ab5603566d75806bf6c48c5ee0390ad345cf9cf015a"
+        },
+        "capture_evidence.json": {
+          "bytes": 4882,
+          "sha256": "5b675ca4c7fdbae48ad8e57a49aaf98d949afd6d0c0ade32333a029cdb7a9cb1"
+        },
+        "metadata.json": {
+          "bytes": 5176,
+          "sha256": "0fc84a2d5842c55e5a1d8b29448904e8d6d2e9ce24b76d2014517e6d29e9d400"
+        },
+        "quality_report.json": {
+          "bytes": 9805,
+          "sha256": "6607c504007273518d7bd5a2e0667959d8c91617f5c6e768c3bba622c17e5bb5"
+        },
+        "annotations.jsonl": {
+          "bytes": 190,
+          "sha256": "50d80ae0e1575305433dc381977dbd868f278d87b1da5993ced9acc7ba600c38"
+        }
+      },
+      "snapshot_frame_file": "frames_i5_c_controlled.npy"
+    },
+    {
+      "session_id": "20261214-161027",
+      "split": "test",
+      "map": "freestyle",
+      "map_in_metadata": null,
+      "schema_version": "1.5",
+      "started_at": "2026-12-14T19:10:39.803148+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.999,
+      "duration_s": 43.134202,
+      "session_status": "completed",
+      "technical_status": "approved",
+      "semantic_review": "approved",
+      "eligible_for_training": true,
+      "semantic_content_digest": "44cf4960fbb0fe24c2436f11c4ab3a779ee6ff66a69f9d934640bff77292c24c",
+      "approved_digest": "44cf4960fbb0fe24c2436f11c4ab3a779ee6ff66a69f9d934640bff77292c24c",
+      "original_session_id": "20261214-161027",
+      "original_mp4_sha256": "cafa06e7b3f26a54a7a82ebf77fead29b9e61a2552083757539c5e28f6ca1df2",
+      "has_physical_cuts": true,
+      "total_frames": 2589,
+      "eligible_frames": 2589,
+      "continuous_segments": 1,
+      "segments": [
+        {
+          "segment_id": 0,
+          "first_frame_id": 0,
+          "last_frame_id": 2588,
+          "eligible_count": 2589,
+          "sampled_count": 863,
+          "start_ns": 7804925939749,
+          "end_ns": 7848060141774
+        }
+      ],
+      "sampled_frames": 863,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 141582466,
+          "sha256": "0c9a4af9d133b794a75825eefebb73a79d1f680151251b53fee815604cb8b8e1"
+        },
+        "frames.parquet": {
+          "bytes": 155664,
+          "sha256": "f64b42578217041698620dc5e31f9d6493c1e6154ad0a82a59b78c0fb692dabd"
+        },
+        "actions.parquet": {
+          "bytes": 647648,
+          "sha256": "6eecffee02344f5172e3b573f8dcc1d35648c9a410ffd045557447e9cf53a239"
+        },
+        "dataset.parquet": {
+          "bytes": 292738,
+          "sha256": "a3d63a0a2ca69869461157f29c35525d666f493e552cb5fa9d48dd1e24ad0a68"
+        },
+        "capture_evidence.json": {
+          "bytes": 4875,
+          "sha256": "a9822beeafb6f08f53d8192cf4e7c1ae9d1fb8b724d0c4d7f4654c8f5f87c4b8"
+        },
+        "metadata.json": {
+          "bytes": 5158,
+          "sha256": "60d2596008574fcd439fc72a1105222f811e8bc765c8708d936d5dd00ba77151"
+        },
+        "quality_report.json": {
+          "bytes": 17916,
+          "sha256": "8fff1c95528ad53d2beda7f9143da0e24b4621c45bd7742dff2f73ecd1ff61f7"
+        },
+        "edit_manifest.json": {
+          "bytes": 22343,
+          "sha256": "8c2a17a85d888e1e3276eba38273b199a9871455cf0df7cbd1d6a3ad673a292d"
+        },
+        "annotations.jsonl": {
+          "bytes": 190,
+          "sha256": "915ab9068f252795b16ad2347c10bc6d48edb91e68d5a5ee3b68ab897406b18d"
+        }
+      },
+      "snapshot_frame_file": "frames_20261214-161027.npy"
+    },
+    {
+      "session_id": "20261213-162128",
+      "split": "ood",
+      "map": "warehouse",
+      "map_in_metadata": null,
+      "schema_version": "1.5",
+      "started_at": "2026-12-13T19:21:38.681511+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.999,
+      "duration_s": 41.900837,
+      "session_status": "completed",
+      "technical_status": "approved",
+      "semantic_review": "approved",
+      "eligible_for_training": true,
+      "semantic_content_digest": "6bfb8fe26b0824b05a801c74c84c591d5bcc67448e26cf8a810b8f6f9957198c",
+      "approved_digest": "6bfb8fe26b0824b05a801c74c84c591d5bcc67448e26cf8a810b8f6f9957198c",
+      "original_session_id": "20261213-162128",
+      "original_mp4_sha256": "14c734dfd672ecc6d12f60c300246e40ba6166bae7979e09e7653a937fbc1df8",
+      "has_physical_cuts": true,
+      "total_frames": 2515,
+      "eligible_frames": 2515,
+      "continuous_segments": 1,
+      "segments": [
+        {
+          "segment_id": 0,
+          "first_frame_id": 0,
+          "last_frame_id": 2514,
+          "eligible_count": 2515,
+          "sampled_count": 838,
+          "start_ns": 4193238562095,
+          "end_ns": 4235139399088
+        }
+      ],
+      "sampled_frames": 838,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 185657775,
+          "sha256": "fb6de2a9f27a00d5a076adb643c244460748c5a845a8a762e20731ca1c413698"
+        },
+        "frames.parquet": {
+          "bytes": 152381,
+          "sha256": "8a1a3c9a5fd28ba446f15da130f14761a3cb07cf735238299afecfe92fd8754b"
+        },
+        "actions.parquet": {
+          "bytes": 634940,
+          "sha256": "fd51c8be8f451b86d5f294d3bae821bd122322fc2df31f2a863f0b17fb295c70"
+        },
+        "dataset.parquet": {
+          "bytes": 285713,
+          "sha256": "5346d65634398e615f5fd8d56f32f63085f15db00b0f10ff54dda7aeaf636eb8"
+        },
+        "capture_evidence.json": {
+          "bytes": 4881,
+          "sha256": "55f5efc1d4dc1176bb19aaf503420625678e1628df8b6c38e5d3faf927684ec8"
+        },
+        "metadata.json": {
+          "bytes": 5166,
+          "sha256": "f2df69c03ff74ef7abfe04ae5b499af2d97a7dcd836884e29974656c2f7f2cce"
+        },
+        "quality_report.json": {
+          "bytes": 17887,
+          "sha256": "afe4a2ae766c393df26e0334094204d4660de10e585da5e89552868ce44b2d75"
+        },
+        "edit_manifest.json": {
+          "bytes": 22327,
+          "sha256": "ce69b4aebe967778a975acdebdcccafc5cfd03e191f66938a4f10fd0f378cfb4"
+        },
+        "annotations.jsonl": {
+          "bytes": 190,
+          "sha256": "edfd5c26defd9addce3258f4db5b832d4cf6893e4df613f19d142803371ba62c"
+        }
+      },
+      "snapshot_frame_file": "frames_20261213-162128.npy"
+    },
+    {
+      "session_id": "i5_a_idle_r2",
+      "split": "excluded",
+      "map": "warehouse",
+      "map_in_metadata": null,
+      "schema_version": "1.4",
+      "started_at": "2026-12-13T00:58:07.284617+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.999,
+      "duration_s": 10.050197091,
+      "session_status": "completed",
+      "technical_status": "approved",
+      "semantic_review": "approved",
+      "eligible_for_training": true,
+      "semantic_content_digest": "47d1b01b174d147194cfbd5570b7881a14a48c9680243ecb273c070619f2ea8e",
+      "approved_digest": "47d1b01b174d147194cfbd5570b7881a14a48c9680243ecb273c070619f2ea8e",
+      "original_session_id": "i5_a_idle_r2",
+      "original_mp4_sha256": "f2ad59109f8e3d3c382979df037bf03bbbf02373271be844deebc456d0a97567",
+      "has_physical_cuts": false,
+      "total_frames": 604,
+      "eligible_frames": 604,
+      "continuous_segments": null,
+      "segments": [],
+      "sampled_frames": 0,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 6750508,
+          "sha256": "f2ad59109f8e3d3c382979df037bf03bbbf02373271be844deebc456d0a97567"
+        },
+        "frames.parquet": {
+          "bytes": 40189,
+          "sha256": "d1a428d09744b2a2da03d25dcac98e18e6bc0a0b21a266dc7c7b7b1185600e40"
+        },
+        "actions.parquet": {
+          "bytes": 100579,
+          "sha256": "0e712baa0e5786ed319bd2e329b3fb2dd85adf9eaddae63dc6e8f7c9aaf9f4ef"
+        },
+        "dataset.parquet": {
+          "bytes": 63913,
+          "sha256": "71ff71e225dabf110a31fed27234ef377fb24ac5bf0f3f091531c3478e71daec"
+        },
+        "capture_evidence.json": {
+          "bytes": 4854,
+          "sha256": "d7f93fd1a07bb2e0593fa72d2147301ec3909280585a400556bdd510543831d4"
+        },
+        "metadata.json": {
+          "bytes": 5171,
+          "sha256": "bb0ad4fd4fda9b6db8de9d95f51ea3f2d3e3fc0b116193b382ddaf2cf07a8a68"
+        },
+        "quality_report.json": {
+          "bytes": 9764,
+          "sha256": "3bb2601773a1a3a19bbc14e4bbe025568f03942aa2cd68845187c351d557ccaf"
+        },
+        "annotations.jsonl": {
+          "bytes": 187,
+          "sha256": "99f1fd8d7224836dbb1546eee45a6a47158bb150c7e3fa0ac7ef4b092762d434"
+        }
+      },
+      "exclusion_reason": "excluded_in_experiment_manifest"
+    },
+    {
+      "session_id": "i5_b_axes",
+      "split": "excluded",
+      "map": "warehouse",
+      "map_in_metadata": null,
+      "schema_version": "1.4",
+      "started_at": "2026-12-13T01:05:08.327693+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.999,
+      "duration_s": 15.150303136,
+      "session_status": "completed",
+      "technical_status": "approved",
+      "semantic_review": "approved",
+      "eligible_for_training": true,
+      "semantic_content_digest": "ea7d2c88e7e81ff181d31d2dd481cb2fe78af2a2cdafe65599588486c5a2b198",
+      "approved_digest": "ea7d2c88e7e81ff181d31d2dd481cb2fe78af2a2cdafe65599588486c5a2b198",
+      "original_session_id": "i5_b_axes",
+      "original_mp4_sha256": "c9ccf0074628ffe39206b54937d17d0e2212280f5e1708d8500d022f19cf1a76",
+      "has_physical_cuts": false,
+      "total_frames": 910,
+      "eligible_frames": 910,
+      "continuous_segments": null,
+      "segments": [],
+      "sampled_frames": 0,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 27451469,
+          "sha256": "c9ccf0074628ffe39206b54937d17d0e2212280f5e1708d8500d022f19cf1a76"
+        },
+        "frames.parquet": {
+          "bytes": 57385,
+          "sha256": "061f58bed6ea4ba51c8e2dd1c6d53b3fa2522c849fb1d8197a438818dc2730b7"
+        },
+        "actions.parquet": {
+          "bytes": 186679,
+          "sha256": "2bf66a2abc533595bdfb3bfc9130e200c705ff8309195b9ebf669af7ce7cd79f"
+        },
+        "dataset.parquet": {
+          "bytes": 99666,
+          "sha256": "213a9b2fb7181b7c47430bb7ef80c32231623afb64110afae18fb757962b7dd0"
+        },
+        "capture_evidence.json": {
+          "bytes": 4851,
+          "sha256": "85599ca9ffebfe6fda0394734324bdae0fc640ac6f90a2694ddd40ec1b38eb40"
+        },
+        "metadata.json": {
+          "bytes": 5166,
+          "sha256": "d9ad8c151ec12326478f2abd43c99fac1aed29f0d3d3c4f29f00b1a5382ff700"
+        },
+        "quality_report.json": {
+          "bytes": 9769,
+          "sha256": "cebbdd9af7ad17a8a9328db654986cbe09510eaba0f76d0a804d5c73bc262df6"
+        },
+        "annotations.jsonl": {
+          "bytes": 184,
+          "sha256": "9c501014f98d9ee211c5acfce841aef3200a007b15dc52f50ef0ceea96ee5cf3"
+        }
+      },
+      "exclusion_reason": "excluded_in_experiment_manifest"
+    },
+    {
+      "session_id": "i5_b_axes_r2",
+      "split": "excluded",
+      "map": "warehouse",
+      "map_in_metadata": null,
+      "schema_version": "1.4",
+      "started_at": "2026-12-13T01:07:19.847408+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.999,
+      "duration_s": 20.133725161,
+      "session_status": "completed",
+      "technical_status": "approved",
+      "semantic_review": "approved",
+      "eligible_for_training": true,
+      "semantic_content_digest": "06ab6dee31e93c50b122a4ee86fbbb59a5e529e10745b76535e0604ddad17c10",
+      "approved_digest": "06ab6dee31e93c50b122a4ee86fbbb59a5e529e10745b76535e0604ddad17c10",
+      "original_session_id": "i5_b_axes_r2",
+      "original_mp4_sha256": "b174b87c558075f836458a01cabb1df89406d75591ce06f85405e89c4ff3e54d",
+      "has_physical_cuts": false,
+      "total_frames": 1209,
+      "eligible_frames": 1209,
+      "continuous_segments": null,
+      "segments": [],
+      "sampled_frames": 0,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 41457521,
+          "sha256": "b174b87c558075f836458a01cabb1df89406d75591ce06f85405e89c4ff3e54d"
+        },
+        "frames.parquet": {
+          "bytes": 75001,
+          "sha256": "c4ab91b3f131fc83207df83847ad9ddb3c519cf76635bb13fdc518e680c4a9d8"
+        },
+        "actions.parquet": {
+          "bytes": 213024,
+          "sha256": "8447775714f1ffc5532cb78611b9c6e3018e0e38f759cc4696098b36cb25f606"
+        },
+        "dataset.parquet": {
+          "bytes": 126537,
+          "sha256": "96ed9b055d9ba81a76a12da3c134f4bc51cf45c45df2ebf21e7353f2f5bc8dac"
+        },
+        "capture_evidence.json": {
+          "bytes": 4871,
+          "sha256": "fe06038e1c6e9a7ceed923384b846c9b1b1075097aa7d6a08a517dd637f1eaf8"
+        },
+        "metadata.json": {
+          "bytes": 5169,
+          "sha256": "c64d2f05ae54516228f0bd805f5f9f0a5b7f289116720d9d64d3eae8f99b040b"
+        },
+        "quality_report.json": {
+          "bytes": 9798,
+          "sha256": "748ea090820eeb0b60fab050afd37f71d5db94d851ee9db884ea05d0e99c37f4"
+        },
+        "annotations.jsonl": {
+          "bytes": 187,
+          "sha256": "55424c2f8669cabe512f325495f03c4d94e7db3b7047b26dd83867773104305f"
+        }
+      },
+      "exclusion_reason": "excluded_in_experiment_manifest"
+    },
+    {
+      "session_id": "i5_b_roll",
+      "split": "excluded",
+      "map": "freestyle",
+      "map_in_metadata": null,
+      "schema_version": "1.4",
+      "started_at": "2026-12-13T01:10:06.244298+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.999,
+      "duration_s": 10.100206113,
+      "session_status": "completed",
+      "technical_status": "approved",
+      "semantic_review": "approved",
+      "eligible_for_training": true,
+      "semantic_content_digest": "525ade760006aa4f722bf29fdcebcdc954a86d9028a6f74717daa4b82e75f8f0",
+      "approved_digest": "525ade760006aa4f722bf29fdcebcdc954a86d9028a6f74717daa4b82e75f8f0",
+      "original_session_id": "i5_b_roll",
+      "original_mp4_sha256": "f423c98f9b6318216c46e49edc72a0e4d5d2797ec98a7936e4adb0429eeb7043",
+      "has_physical_cuts": false,
+      "total_frames": 607,
+      "eligible_frames": 607,
+      "continuous_segments": null,
+      "segments": [],
+      "sampled_frames": 0,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 4250509,
+          "sha256": "f423c98f9b6318216c46e49edc72a0e4d5d2797ec98a7936e4adb0429eeb7043"
+        },
+        "frames.parquet": {
+          "bytes": 40415,
+          "sha256": "500aa532f9f1b42de39789a579fcb0188df0791a33b62d63844e7f01309063d1"
+        },
+        "actions.parquet": {
+          "bytes": 115707,
+          "sha256": "7909dd109d151ece62604c80369abbbf66eeb4347cdeb3afaaaa895bc54d9ed3"
+        },
+        "dataset.parquet": {
+          "bytes": 67910,
+          "sha256": "2073be7e484a987b12a981ca6ab7dfad05a31ee75e612614667739bc65f9f258"
+        },
+        "capture_evidence.json": {
+          "bytes": 4859,
+          "sha256": "85de8cd5d44e6ce7ec58eeda87db00e7ab9bdd0fb91324742e5e8e0bfd3d8985"
+        },
+        "metadata.json": {
+          "bytes": 5172,
+          "sha256": "9748fc5fbf5963f7d615688112319b0a7d6a60c46091f538b9eae85b455e825e"
+        },
+        "quality_report.json": {
+          "bytes": 9775,
+          "sha256": "6ab6f13fa8efbe672934be60c1732adfe1722c81842a9228473426523dab0f12"
+        },
+        "annotations.jsonl": {
+          "bytes": 184,
+          "sha256": "17d0c433712818a54d7def9b6d77b5f8e315b7887b11ec3364e713b9d9dbcc74"
+        }
+      },
+      "exclusion_reason": "excluded_in_experiment_manifest"
+    },
+    {
+      "session_id": "v2_takeoff_landing_02",
+      "split": "excluded",
+      "map": "forest",
+      "map_in_metadata": null,
+      "schema_version": "1.4",
+      "started_at": "2026-12-15T18:55:56.227596+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.999,
+      "duration_s": 60.084468364,
+      "session_status": "completed",
+      "technical_status": "approved",
+      "semantic_review": "pending",
+      "eligible_for_training": false,
+      "semantic_content_digest": "dfff72086ff7568601bb437003c550226cd46f08c0583b43fbe5ef42e5b2b628",
+      "approved_digest": null,
+      "original_session_id": "v2_takeoff_landing_02",
+      "original_mp4_sha256": "c560b1806d140ebc4a9cb1cd7c0cab2ce78d1dbd304ec28eb6e1679f19698645",
+      "has_physical_cuts": false,
+      "total_frames": 3606,
+      "eligible_frames": 3606,
+      "continuous_segments": null,
+      "segments": [],
+      "sampled_frames": 0,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 301100398,
+          "sha256": "c560b1806d140ebc4a9cb1cd7c0cab2ce78d1dbd304ec28eb6e1679f19698645"
+        },
+        "frames.parquet": {
+          "bytes": 214652,
+          "sha256": "ef0bcd33b7f45f7262b63f4d34bceb7ba2d88d5ba19093fe35c935cc50be4c4e"
+        },
+        "actions.parquet": {
+          "bytes": 877822,
+          "sha256": "e87b78c822788cabd58541adbd02ca1b82c7358efbcb1b1ab5f11b643b998fd9"
+        },
+        "dataset.parquet": {
+          "bytes": 402619,
+          "sha256": "38c1bf29c7b9758fdc5b72b2bd51c9f638672f93ec72760bf090404dd4f6ba14"
+        },
+        "capture_evidence.json": {
+          "bytes": 4874,
+          "sha256": "2dc51cf33758c77455c4d86ff9d53abb1d23b62ef54258042beb0bc049c07cb4"
+        },
+        "metadata.json": {
+          "bytes": 5189,
+          "sha256": "b8a5bd8e20c6a31b9ff9ee7c2a1015e51d330dfee68545f8058db06b9b49cd22"
+        },
+        "quality_report.json": {
+          "bytes": 9781,
+          "sha256": "3fc9a0983a346cb7bb55273e5873d3a7fd2d974196a6948211486bc1683342a4"
+        }
+      },
+      "exclusion_reason": "excluded_in_experiment_manifest"
+    },
+    {
+      "session_id": "v2_takeoff_landing_03_warehouse",
+      "split": "excluded",
+      "map": "warehouse",
+      "map_in_metadata": null,
+      "schema_version": "1.4",
+      "started_at": "2026-12-15T19:04:49.266319+00:00",
+      "resolution": "1920x1080",
+      "target_fps": 60,
+      "effective_fps": 59.996,
+      "duration_s": 120.107147117,
+      "session_status": "completed",
+      "technical_status": "rejected",
+      "semantic_review": "pending",
+      "eligible_for_training": false,
+      "semantic_content_digest": "b9fe982edb3188abd8d491808f6f7060bd90511a62833181b219cd302dd35dda",
+      "approved_digest": null,
+      "original_session_id": "v2_takeoff_landing_03_warehouse",
+      "original_mp4_sha256": "74624d07287f1a7cccdd2f7fc23df2e3f283e02efaa5699c73f8522bd8829b4d",
+      "has_physical_cuts": false,
+      "total_frames": 7207,
+      "eligible_frames": 7207,
+      "continuous_segments": null,
+      "segments": [],
+      "sampled_frames": 0,
+      "source_artifacts": {
+        "session.mp4": {
+          "bytes": 520019353,
+          "sha256": "74624d07287f1a7cccdd2f7fc23df2e3f283e02efaa5699c73f8522bd8829b4d"
+        },
+        "frames.parquet": {
+          "bytes": 429139,
+          "sha256": "1f5e66a8d2c9f7266c854d976e076253d75b9745c2f7988bc9d0ab1e158dfd6e"
+        },
+        "actions.parquet": {
+          "bytes": 1872105,
+          "sha256": "7b9dd2a0242b17f03ddee56c904330489dd5a93ce0c6b6b6f0b935b2caff95a6"
+        },
+        "dataset.parquet": {
+          "bytes": 812321,
+          "sha256": "3d05f9507cec8e956ac7d3d29a9a4869561117f22df677944c6ae0407abf474c"
+        },
+        "capture_evidence.json": {
+          "bytes": 4920,
+          "sha256": "e5ee273ca74c13eee7d56bc7457cec32bd418f487b11462a7bc01c9765d2b235"
+        },
+        "metadata.json": {
+          "bytes": 5232,
+          "sha256": "e634dd4033a9ab68238453a2b1cbfa2eab23c3cbb0af7436bc73119b3c3085d6"
+        },
+        "quality_report.json": {
+          "bytes": 9932,
+          "sha256": "956be22e182fe00b2c672b0af30db93e90e7bc913290fd3862680de1757a5d06"
+        }
+      },
+      "exclusion_reason": "excluded_in_experiment_manifest"
+    }
+  ],
+  "snapshot_artifacts": {
+    "frames_demo_002_freestyle.npy": {
+      "bytes": 508370816,
+      "sha256": "bbc01e4d82f99f7632e708bbcd25ee483932cd6a7c44d749bc8b0c36a3485b91"
+    },
+    "frames_i5_d_freeflight.npy": {
+      "bytes": 101860544,
+      "sha256": "1ff23b77724402beaf4901c13d2744fd829a09c5ad4f7dc8d4e411877a4e1ce1"
+    },
+    "frames_v2_takeoff_landing_01.npy": {
+      "bytes": 508201472,
+      "sha256": "46e112f23a3ca2f521bf9911cb46a29ad7f6e4e423e9e1808e1a1a67a52efd90"
+    },
+    "frames_i5_c_controlled.npy": {
+      "bytes": 50972672,
+      "sha256": "216127d21a9e6aaee6e4d6fdc70ac714a0e283513d68d5bd8a043f82abf3663a"
+    },
+    "frames_20261214-161027.npy": {
+      "bytes": 73072064,
+      "sha256": "86e67deea4c0d22f4fdfa717a882851104265937f8a804e5761741b24160a0b2"
+    },
+    "frames_20261213-162128.npy": {
+      "bytes": 70955264,
+      "sha256": "ac045d96279289a93a243017161bc4be225e7ac5887c2de4d4edfcc5df984f73"
+    },
+    "index.parquet": {
+      "bytes": 694227,
+      "sha256": "e989cd92ebd2a39fcae2a988eee32bbcd6bc26beee36fb1fd26f9092773b1d4a"
+    }
+  },
+  "total_snapshot_bytes": 1314127059,
+  "preparation_timings": {
+    "validation_s": 72.046,
+    "decode_s": 49.353,
+    "normalization_s": 12.391,
+    "hashing_s": 0.719,
+    "per_session": {
+      "demo_002_freestyle": {
+        "split": "train",
+        "validation_s": 31.031,
+        "decode_s": 18.028,
+        "sampled_frames": 6004
+      },
+      "i5_d_freeflight": {
+        "split": "train",
+        "validation_s": 6.358,
+        "decode_s": 4.714,
+        "sampled_frames": 1203
+      },
+      "v2_takeoff_landing_01": {
+        "split": "train",
+        "validation_s": 23.285,
+        "decode_s": 18.826,
+        "sampled_frames": 6002
+      },
+      "i5_c_controlled": {
+        "split": "val",
+        "validation_s": 2.58,
+        "decode_s": 1.699,
+        "sampled_frames": 602
+      },
+      "20261214-161027": {
+        "split": "test",
+        "validation_s": 4.12,
+        "decode_s": 2.891,
+        "sampled_frames": 863
+      },
+      "20261213-162128": {
+        "split": "ood",
+        "validation_s": 4.671,
+        "decode_s": 3.195,
+        "sampled_frames": 838
+      }
+    },
+    "total_s": 144.265
+  },
+  "manifest_digest": "15f1866ae3db43b918cf96f8c4b66755bf991c549582457f81513bdbb175b815"
+}

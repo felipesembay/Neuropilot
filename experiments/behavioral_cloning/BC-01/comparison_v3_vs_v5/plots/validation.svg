@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440" style="background:#ffffff;font-family:sans-serif;">
+<text x="460.0" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">BC-01 | SmoothL1 de validação na escala física</text>
+<rect x="80" y="60" width="790" height="290" fill="#f8fafc" stroke="#cbd5e1"/>
+<line x1="80" y1="350.0" x2="870" y2="350.0" stroke="#e2e8f0"/>
+<text x="72" y="354.0" text-anchor="end" font-size="11" fill="#475569">0.000</text>
+<line x1="80" y1="277.5" x2="870" y2="277.5" stroke="#e2e8f0"/>
+<text x="72" y="281.5" text-anchor="end" font-size="11" fill="#475569">0.039</text>
+<line x1="80" y1="205.0" x2="870" y2="205.0" stroke="#e2e8f0"/>
+<text x="72" y="209.0" text-anchor="end" font-size="11" fill="#475569">0.077</text>
+<line x1="80" y1="132.5" x2="870" y2="132.5" stroke="#e2e8f0"/>
+<text x="72" y="136.5" text-anchor="end" font-size="11" fill="#475569">0.116</text>
+<line x1="80" y1="60.0" x2="870" y2="60.0" stroke="#e2e8f0"/>
+<text x="72" y="64.0" text-anchor="end" font-size="11" fill="#475569">0.154</text>
+<polyline fill="none" stroke="#64748b" stroke-width="2.2" opacity="0.9" points="80.0,172.9 111.6,165.1 143.2,153.8 174.8,169.7 206.4,163.0 238.0,169.8 269.6,167.9 301.2,166.6 332.8,159.9 364.4,160.9 396.0,153.0 427.6,150.2 459.2,148.1 490.8,149.2 522.4,145.2 554.0,141.9"/>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.2" opacity="0.9" points="80.0,158.9 111.6,163.3 143.2,144.0 174.8,153.6 206.4,145.9 238.0,143.5 269.6,139.9 301.2,133.2 332.8,123.9 364.4,124.6 396.0,113.9 427.6,118.2 459.2,109.8 490.8,118.7 522.4,116.3 554.0,115.0 585.6,106.4"/>
+<polyline fill="none" stroke="#ea580c" stroke-width="2.2" opacity="0.9" points="80.0,168.7 111.6,163.0 143.2,157.8 174.8,161.3 206.4,154.5 238.0,162.0 269.6,153.1 301.2,144.7 332.8,143.4 364.4,139.8 396.0,132.7 427.6,135.2 459.2,128.0 490.8,135.3 522.4,127.5 554.0,124.4"/>
+<polyline fill="none" stroke="#059669" stroke-width="2.2" opacity="0.9" points="80.0,160.9 111.6,161.4 143.2,143.5 174.8,150.9 206.4,134.0 238.0,138.0 269.6,105.2 301.2,107.6 332.8,113.4 364.4,110.4 396.0,98.1 427.6,106.5 459.2,98.4 490.8,101.8 522.4,97.8 554.0,99.0 585.6,91.1"/>
+<polyline fill="none" stroke="#dc2626" stroke-width="2.2" opacity="0.9" points="80.0,172.2 111.6,161.3 143.2,151.2 174.8,167.1 206.4,162.6 238.0,168.0 269.6,165.8 301.2,166.4 332.8,161.7 364.4,165.0 396.0,158.8 427.6,161.4 459.2,155.8 490.8,156.4 522.4,152.8 554.0,150.6"/>
+<polyline fill="none" stroke="#9333ea" stroke-width="2.2" opacity="0.9" points="80.0,163.4 111.6,167.9 143.2,163.7 174.8,163.6 206.4,166.4 238.0,166.3 269.6,164.2 301.2,168.6 332.8,159.9 364.4,164.8 396.0,171.0 427.6,157.4 459.2,152.7 490.8,147.6 522.4,150.8 554.0,144.4 585.6,132.2 617.2,137.3 648.8,141.0 680.4,137.9 712.0,137.4 743.6,129.0 775.2,130.7 806.8,133.3 838.4,119.8 870.0,119.7"/>
+<text x="80" y="368" font-size="11" fill="#475569">Epoch 1</text>
+<text x="870" y="368" text-anchor="end" font-size="11" fill="#475569">Epoch 26</text>
+<line x1="80" y1="394" x2="100" y2="394" stroke="#64748b" stroke-width="2.5"/>
+<text x="106" y="398" font-size="12" fill="#1e293b">V3</text>
+<line x1="210" y1="394" x2="230" y2="394" stroke="#2563eb" stroke-width="2.5"/>
+<text x="236" y="398" font-size="12" fill="#1e293b">V4-A</text>
+<line x1="340" y1="394" x2="360" y2="394" stroke="#ea580c" stroke-width="2.5"/>
+<text x="366" y="398" font-size="12" fill="#1e293b">V4-B</text>
+<line x1="470" y1="394" x2="490" y2="394" stroke="#059669" stroke-width="2.5"/>
+<text x="496" y="398" font-size="12" fill="#1e293b">V4-C</text>
+<line x1="600" y1="394" x2="620" y2="394" stroke="#dc2626" stroke-width="2.5"/>
+<text x="626" y="398" font-size="12" fill="#1e293b">V5-A</text>
+<line x1="730" y1="394" x2="750" y2="394" stroke="#9333ea" stroke-width="2.5"/>
+<text x="756" y="398" font-size="12" fill="#1e293b">V5-B</text>
+</svg>

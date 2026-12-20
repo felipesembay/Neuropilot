@@ -1,0 +1,616 @@
+# ==============================================================================
+# NeuroPilot — E05-I4: Comandos de Treinamento, Validação e Consolidação (BC-01)
+# ==============================================================================
+# Execute um bloco por vez no terminal Ubuntu.
+# NUNCA execute dois treinamentos simultâneos na GPU RTX 4060.
+# Holdouts `test` e `ood` permanecem bloqueados até a E05-I7.
+# ==============================================================================
+
+
+# ------------------------------------------------------------------------------
+# A. PREPARAÇÃO DO AMBIENTE
+# ------------------------------------------------------------------------------
+
+# 1. Certifique-se de estar no diretório raiz do repositório NeuroPilot
+pwd
+
+# 2. Verificar Python da .venv, PyTorch e CUDA
+.venv/bin/python -c "import torch, torchvision, numpy, pyarrow; print('Python:', __import__('sys').version.split()[0], '| PyTorch:', torch.__version__, '| CUDA:', torch.cuda.is_available(), '| GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'N/A')"
+
+# 3. Verificar GPU, RAM, swap e espaço livre em disco
+nvidia-smi --query-gpu=name,driver_version,memory.used,memory.total,temperature.gpu,utilization.gpu --format=csv
+free -h
+df -h .
+
+# 4. Verificar integridade do snapshot oficial (SHA-256 + elegibilidade das sessões)
+.venv/bin/python scripts/prepare_bc_dataset.py \
+    --verify-only data/bc_snapshots/bc01_freestyle_first_v0_20hz_224x126_a831cd6e9249
+
+
+# ------------------------------------------------------------------------------
+# B. TREINAMENTO BC-01 (CompactCNN — RGB 224x126 @ 20 Hz, T=1)
+# ------------------------------------------------------------------------------
+
+# [Opcional / Recomendado antes do 1º treino] Teste de overfit em subconjunto
+# pequeno do treino (64 amostras, apenas train; nunca acessa val/test/ood).
+# Deve reduzir a train_loss substancialmente em ~10-20 segundos.
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_overfit_sanity.json \
+    --run-id bc01_overfit_sanity_s42
+
+# 1. BC-01 V1 Full Train — Seed 42 (demo_002_freestyle + i5_d_freeflight)
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v1_full_seed42.json \
+    --run-id bc01_v1_full_seed42
+
+# 2. BC-01 V1 Full Train — Seed 123
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v1_full_seed123.json \
+    --run-id bc01_v1_full_seed123
+
+# 3. BC-01 V1 Full Train — Seed 2026
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v1_full_seed2026.json \
+    --run-id bc01_v1_full_seed2026
+
+# 4. BC-01 V1A Ablation — Seed 42 (sem i5_d_freeflight; normalização oficial mantida)
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v1a_ablation_seed42.json \
+    --run-id bc01_v1a_ablation_seed42
+
+# [Opcional] Executar os 4 experimentos oficiais SEQUENCIALMENTE (nunca em paralelo!)
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v1_full_seed42.json --run-id bc01_v1_full_seed42 && \
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v1_full_seed123.json --run-id bc01_v1_full_seed123 && \
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v1_full_seed2026.json --run-id bc01_v1_full_seed2026 && \
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v1a_ablation_seed42.json --run-id bc01_v1a_ablation_seed42
+
+
+# ------------------------------------------------------------------------------
+# C. VALIDAÇÃO (Avaliação detalhada na partição `val` sem retreinar)
+# ------------------------------------------------------------------------------
+# Nota: Ao final de cada treino concluído, `train_bc.py` já executa a avaliação
+# completa de `best.pt` na partição `val` (602 amostras + 601 alinhadas),
+# recalcula baselines BC-00, gera os gráficos SVG e a grade visual de piores erros.
+# Use os comandos abaixo para reavaliar qualquer checkpoint separadamente.
+
+# Avaliar best.pt de cada execução oficial (seed 42, 123, 2026 e ablação)
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v1_full_seed42/best.pt \
+    --split val
+
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v1_full_seed123/best.pt \
+    --split val
+
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v1_full_seed2026/best.pt \
+    --split val
+
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v1a_ablation_seed42/best.pt \
+    --split val
+
+# Avaliar um checkpoint específico (ex.: last.pt) salvando em pasta separada
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v1_full_seed42/last.pt \
+    --split val \
+    --output-dir experiments/behavioral_cloning/BC-01/bc01_v1_full_seed42/eval_last
+
+
+# ------------------------------------------------------------------------------
+# D. BENCHMARK DE INFERÊNCIA (batch_size = 1: CPU FP32, GPU FP32, GPU AMP FP16)
+# ------------------------------------------------------------------------------
+
+# Benchmark com o checkpoint treinado best.pt da seed 42
+.venv/bin/python scripts/benchmark_bc_inference.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v1_full_seed42/best.pt \
+    --warmup 30 \
+    --iterations 200 \
+    --out-json experiments/behavioral_cloning/BC-01/inference_benchmark.json \
+    --out-md experiments/behavioral_cloning/BC-01/inference_benchmark.md
+
+
+# ------------------------------------------------------------------------------
+# E. MONITORAMENTO (abrir em uma segunda aba do terminal)
+# ------------------------------------------------------------------------------
+
+# 1. GPU: utilização, VRAM e temperatura atualizados a cada 2 segundos
+watch -n 2 nvidia-smi
+
+# 2. Linha compacta contínua de GPU (VRAM, temperatura, util%, potência)
+nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw --format=csv -l 2
+
+# 3. Consumo de RAM e swap em tempo real
+watch -n 2 free -h
+
+# 4. Processos de treinamento ativos
+pgrep -af "train_bc.py|evaluate_bc.py|benchmark_bc_inference.py"
+
+# 5. Espaço disponível em disco
+df -h .
+
+# 6. Acompanhar log de treinamento em tempo real (substitua o run_id se necessário)
+tail -f experiments/behavioral_cloning/BC-01/bc01_v1_full_seed42/train.log
+
+
+# ------------------------------------------------------------------------------
+# F. INTERRUPÇÃO SEGURA, RETOMADA E INSPEÇÃO DE ESTADO
+# ------------------------------------------------------------------------------
+
+# 1. Como interromper com segurança:
+#    Pressione Ctrl+C UMA VEZ no terminal do treinamento.
+#    O trainer finalizará o passo atual, salvará `last.pt` (modelo + otimizador
+#    + scheduler + scaler + RNG + histórico) e registrará `status: "interrupted"`
+#    em `run_state.json`.
+
+# 2. Como retomar um treinamento interrompido a partir de `last.pt`:
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v1_full_seed42.json \
+    --resume models/behavioral_cloning/BC-01/bc01_v1_full_seed42/last.pt
+
+# 3. Como avaliar `best.pt` de uma execução (mesmo interrompida) sem retreinar:
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v1_full_seed42/best.pt \
+    --split val
+
+# 4. Como identificar o estado de todas as execuções BC-01
+#    (`completed`, `interrupted`, `invalid`, `failed`, `running` e `promotable`):
+.venv/bin/python -c "import glob, json; [print(f\"{d['run_id']:<30} status={d['status']:<12} promotable={str(d['promotable']):<5} reason={d.get('invalidation_reason') or d.get('failure_reason') or '-'}\") for p in sorted(glob.glob('experiments/behavioral_cloning/BC-01/*/run_state.json')) for d in [json.load(open(p))]]"
+
+
+# ------------------------------------------------------------------------------
+# G. CONSOLIDAÇÃO DOS RESULTADOS (Relatório completo para análise científica/ChatGPT)
+# ------------------------------------------------------------------------------
+
+# Gera relatório consolidado (.md, .txt, .json) + gráficos comparativos SVG
+# (sementes, ablação, baselines vs BC-01) e exporta cópia para docs/behavioral_cloning/bc01_results.md
+.venv/bin/python scripts/consolidate_bc01.py \
+    --experiments-dir experiments/behavioral_cloning/BC-01 \
+    --models-dir models/behavioral_cloning/BC-01 \
+    --output-dir experiments/behavioral_cloning/BC-01/consolidated \
+    --benchmark-json experiments/behavioral_cloning/BC-01/inference_benchmark.json \
+    --export-md docs/behavioral_cloning/bc01_results.md
+
+# Localização dos relatórios prontos para compartilhar/analisar:
+#   experiments/behavioral_cloning/BC-01/consolidated/bc01_consolidated_report.md
+#   experiments/behavioral_cloning/BC-01/consolidated/bc01_consolidated_report.txt
+#   docs/behavioral_cloning/bc01_results.md
+
+
+# ==============================================================================
+# H. BC-01 V2.1 — EXPANSÃO INCREMENTAL DO DATASET (E05-I4.1)
+# ==============================================================================
+# Snapshot V2.1: bc01_freestyle_first_v2_1_20hz_224x126_accb7c5cf60f
+# Treino V2.1:   demo_002_freestyle + i5_d_freeflight + v2_takeoff_landing_01
+#                (13.209 amostras @ 20 Hz; 207 batches/época com B=64)
+# Validação:     i5_c_controlled (602 amostras @ 20 Hz, idêntica à V1)
+# Holdouts:      test e ood bloqueados até a E05-I7.
+# NUNCA execute dois treinamentos simultâneos na GPU RTX 4060.
+# ==============================================================================
+
+# 1. Verificar integridade do snapshot V2.1 (e confirmar V1 preservado)
+.venv/bin/python scripts/prepare_bc_dataset.py \
+    --verify-only data/bc_snapshots/bc01_freestyle_first_v2_1_20hz_224x126_accb7c5cf60f
+
+.venv/bin/python scripts/prepare_bc_dataset.py \
+    --verify-only data/bc_snapshots/bc01_freestyle_first_v0_20hz_224x126_a831cd6e9249
+
+# 2. Treinar BC-01 V2.1 — Seed 42 (nova inicialização do zero)
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v2_1_full_seed42.json \
+    --run-id bc01_v2_1_full_seed42
+
+# 3. Treinar BC-01 V2.1 — Seed 123 (nova inicialização do zero)
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v2_1_full_seed123.json \
+    --run-id bc01_v2_1_full_seed123
+
+# 4. Treinar BC-01 V2.1 — Seed 2026 (nova inicialização do zero)
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v2_1_full_seed2026.json \
+    --run-id bc01_v2_1_full_seed2026
+
+# 5. [Opcional] Executar os 3 treinamentos V2.1 SEQUENCIALMENTE (nunca em paralelo!)
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v2_1_full_seed42.json --run-id bc01_v2_1_full_seed42 && \
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v2_1_full_seed123.json --run-id bc01_v2_1_full_seed123 && \
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v2_1_full_seed2026.json --run-id bc01_v2_1_full_seed2026
+
+# 6. Avaliar checkpoints best.pt da V2.1 separadamente na validação (N=602 + N=601)
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v2_1_full_seed42/best.pt \
+    --split val
+
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v2_1_full_seed123/best.pt \
+    --split val
+
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v2_1_full_seed2026/best.pt \
+    --split val
+
+# 7. Comparar BC-01 V1 (3 sementes) vs BC-01 V2.1 (3 sementes) + Baselines BC-00
+#    Gera relatório comparativo (.md, .txt, .json), diagnósticos individuais de TODAS
+#    as sementes, decisão sobre novas gravações e gráficos SVG individuais.
+.venv/bin/python scripts/compare_bc01_v1_v2_1.py \
+    --experiments-dir experiments/behavioral_cloning/BC-01 \
+    --models-dir models/behavioral_cloning/BC-01 \
+    --output-dir experiments/behavioral_cloning/BC-01/comparison_v1_vs_v2_1 \
+    --dataset-comparison-json experiments/behavioral_cloning/BC-01/v2_1_dataset_analysis/dataset_comparison_v1_vs_v2_1.json \
+    --benchmark-json experiments/behavioral_cloning/BC-01/inference_benchmark_v2_1.json \
+    --export-md docs/behavioral_cloning/bc01_v2_1_results.md
+
+# 8. Benchmark de inferência (batch_size=1) no checkpoint best.pt da V2.1 (seed 42)
+.venv/bin/python scripts/benchmark_bc_inference.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v2_1_full_seed42/best.pt \
+    --warmup 30 \
+    --iterations 200 \
+    --out-json experiments/behavioral_cloning/BC-01/inference_benchmark_v2_1.json \
+    --out-md experiments/behavioral_cloning/BC-01/inference_benchmark_v2_1.md
+
+# 9. Consolidar exclusivamente as execuções válidas da V2.1 (sem sobrescrever V1)
+.venv/bin/python scripts/consolidate_bc01.py \
+    --regime v2_1_full_train \
+    --experiments-dir experiments/behavioral_cloning/BC-01 \
+    --models-dir models/behavioral_cloning/BC-01 \
+    --output-dir experiments/behavioral_cloning/BC-01/consolidated_v2_1 \
+    --benchmark-json experiments/behavioral_cloning/BC-01/inference_benchmark_v2_1.json
+
+# 10. Retomar um treinamento V2.1 interrompido a partir de last.pt
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v2_1_full_seed42.json \
+    --resume models/behavioral_cloning/BC-01/bc01_v2_1_full_seed42/last.pt
+
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v2_1_full_seed123.json \
+    --resume models/behavioral_cloning/BC-01/bc01_v2_1_full_seed123/last.pt
+
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v2_1_full_seed2026.json \
+    --resume models/behavioral_cloning/BC-01/bc01_v2_1_full_seed2026/last.pt
+
+# Localização dos relatórios consolidados V1 vs V2.1 após execução manual:
+#   experiments/behavioral_cloning/BC-01/comparison_v1_vs_v2_1/bc01_v1_vs_v2_1_comparison.md
+#   experiments/behavioral_cloning/BC-01/comparison_v1_vs_v2_1/bc01_v1_vs_v2_1_comparison.txt
+#   experiments/behavioral_cloning/BC-01/comparison_v1_vs_v2_1/bc01_v1_vs_v2_1_comparison.json
+#   docs/behavioral_cloning/bc01_v2_1_results.md
+
+
+# ==============================================================================
+# I. BC-01 V3 — EXPANSÃO DIVERSIFICADA DO DATASET (E05-I4.2)
+# ==============================================================================
+# Snapshot V3:  bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2
+# Treino V3:    10 sessões Freestyle (V2.1 + v3_pitch_01, v3_pitch_01_1,
+#               v3_roll_01, v3_yaw_01, v3_descent_01, v3_obstacles_01,
+#               v3_freeflight_01) -> 36.629 amostras @ 20 Hz (573 batches/época)
+# Validação:    i5_c_controlled (602 amostras @ 20 Hz, histórica para seleção)
+# Holdouts:     test e ood bloqueados até a E05-I7.
+# NUNCA execute dois treinamentos simultâneos na GPU RTX 4060.
+# ==============================================================================
+
+# 1. Verificar integridade do snapshot V3 (e confirmar V1 e V2.1 preservados)
+.venv/bin/python scripts/prepare_bc_dataset.py \
+    --verify-only data/bc_snapshots/bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2
+
+.venv/bin/python scripts/prepare_bc_dataset.py \
+    --verify-only data/bc_snapshots/bc01_freestyle_first_v2_1_20hz_224x126_accb7c5cf60f
+
+.venv/bin/python scripts/prepare_bc_dataset.py \
+    --verify-only data/bc_snapshots/bc01_freestyle_first_v0_20hz_224x126_a831cd6e9249
+
+# 2. Treinar as três sementes BC-01 V3 SEQUENCIALMENTE (nova inicialização do zero)
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v3_full_seed42.json --run-id bc01_v3_full_seed42 && \
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v3_full_seed123.json --run-id bc01_v3_full_seed123 && \
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v3_full_seed2026.json --run-id bc01_v3_full_seed2026
+
+# (Opcional) Treinar cada semente V3 individualmente:
+# .venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v3_full_seed42.json --run-id bc01_v3_full_seed42
+# .venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v3_full_seed123.json --run-id bc01_v3_full_seed123
+# .venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v3_full_seed2026.json --run-id bc01_v3_full_seed2026
+
+# (Opcional) Retomar um treinamento V3 interrompido a partir de last.pt:
+# .venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v3_full_seed42.json --resume models/behavioral_cloning/BC-01/bc01_v3_full_seed42/last.pt
+
+# 3. Executar o benchmark de inferência V3 (batch_size=1, seed 42)
+.venv/bin/python scripts/benchmark_bc_inference.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v3_full_seed42/best.pt \
+    --warmup 30 \
+    --iterations 200 \
+    --out-json experiments/behavioral_cloning/BC-01/inference_benchmark_v3.json \
+    --out-md experiments/behavioral_cloning/BC-01/inference_benchmark_v3.md
+
+# 4. Avaliar validações complementares (quando val_takeoff_landing_01 / val_obstacles_01
+#    forem gravadas e aprovadas; usa a normalização original de cada checkpoint V1/V2.1/V3)
+.venv/bin/python scripts/evaluate_bc_complementary.py \
+    --sessions val_takeoff_landing_01 val_obstacles_01 \
+    --output-dir experiments/behavioral_cloning/BC-01/comparison_v1_v2_1_v3/complementary_val
+
+# 5. Comparar BC-01 V1 vs V2.1 vs V3 (3 sementes cada + baselines recalculados + gráficos SVG)
+.venv/bin/python scripts/compare_bc01_v3.py \
+    --experiments-dir experiments/behavioral_cloning/BC-01 \
+    --models-dir models/behavioral_cloning/BC-01 \
+    --output-dir experiments/behavioral_cloning/BC-01/comparison_v1_v2_1_v3 \
+    --dataset-comparison-json experiments/behavioral_cloning/BC-01/v3_dataset_analysis/dataset_comparison_v1_v2_1_v3.json \
+    --complementary-json experiments/behavioral_cloning/BC-01/comparison_v1_v2_1_v3/complementary_val/complementary_validation_results.json \
+    --benchmark-json experiments/behavioral_cloning/BC-01/inference_benchmark_v3.json \
+    --export-md docs/behavioral_cloning/bc01_v3_results.md
+
+# 6. Consolidar exclusivamente as execuções válidas da V3 (sem sobrescrever V1 ou V2.1)
+.venv/bin/python scripts/consolidate_bc01.py \
+    --regime v3_full_train \
+    --experiments-dir experiments/behavioral_cloning/BC-01 \
+    --models-dir models/behavioral_cloning/BC-01 \
+    --output-dir experiments/behavioral_cloning/BC-01/consolidated_v3 \
+    --benchmark-json experiments/behavioral_cloning/BC-01/inference_benchmark_v3.json
+
+# 7. Exibir o relatório comparativo final no terminal
+cat docs/behavioral_cloning/bc01_v3_results.md
+
+
+# ==============================================================================
+# J. E05-I5/I6 — ARQUITETURAS VISUAIS E TEMPORAIS (BC-04, BC-05, BC-02, BC-03)
+# ==============================================================================
+# Snapshot V3 oficial (imutavel):
+#   data/bc_snapshots/bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2
+#   Amostras reais @ 20 Hz:
+#     T=1: train=36.629 | val=602
+#     T=8: train=36.559 | val=595 (historico nominal 350 ms, estritamente causal)
+# Holdouts `test` e `ood` permanecem bloqueados ate a E05-I7.
+# NUNCA execute dois treinamentos simultaneos na GPU RTX 4060 (8 GB VRAM).
+# Execute um bloco independente por vez; o primeiro bloco executa APENAS
+# BC-04 CompactCNN+GRU (seed 42) para validacao inicial antes das demais runs.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# BLOCO 1 — Verificar integridade do snapshot V3 (e confirmar V1/V2.1 intactos)
+# ------------------------------------------------------------------------------
+.venv/bin/python scripts/prepare_bc_dataset.py \
+    --verify-only data/bc_snapshots/bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2
+
+# ------------------------------------------------------------------------------
+# BLOCO 2 — PRIORITARIO: SOMENTE BC-04 CompactCNN + GRU (T=8, seed 42)
+#           (Treino + avaliacao automatica + benchmark de inferencia batch=1)
+# ------------------------------------------------------------------------------
+# 2.1 Treinar BC-04 CompactCNN+GRU — Seed 42 (batch_size=32 x grad_accum=2 -> eff=64)
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc04_gru_t8_seed42.json \
+    --run-id bc04_gru_t8_seed42
+
+# 2.2 Reavaliar explicitamente best.pt na validacao (inclui metricas de atividade, episodios e alinhamento T=8)
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-04/bc04_gru_t8_seed42/best.pt \
+    --split val \
+    --batch-size 32
+
+# 2.3 Benchmark de inferencia (batch_size=1: CPU FP32, GPU FP32, GPU AMP FP16, D2H, E2E + cache de features)
+.venv/bin/python scripts/benchmark_bc_inference.py \
+    --checkpoint models/behavioral_cloning/BC-04/bc04_gru_t8_seed42/best.pt \
+    --warmup 30 \
+    --iterations 200 \
+    --out-json experiments/behavioral_cloning/BC-04/inference_benchmark.json \
+    --out-md experiments/behavioral_cloning/BC-04/inference_benchmark.md
+
+# 2.4 Inspecionar relatorio da BC-04 seed 42 antes de decidir sobre os proximos blocos
+cat experiments/behavioral_cloning/BC-04/bc04_gru_t8_seed42/report.md
+cat experiments/behavioral_cloning/BC-04/inference_benchmark.md
+
+# ------------------------------------------------------------------------------
+# BLOCO 3 — Demais sementes BC-04 CompactCNN + GRU (T=8: seeds 123 e 2026)
+# ------------------------------------------------------------------------------
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc04_gru_t8_seed123.json \
+    --run-id bc04_gru_t8_seed123
+
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc04_gru_t8_seed2026.json \
+    --run-id bc04_gru_t8_seed2026
+
+# Avaliacao isolada (opcional, ja executada automaticamente ao final do treino)
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-04/bc04_gru_t8_seed123/best.pt \
+    --split val \
+    --batch-size 32
+
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-04/bc04_gru_t8_seed2026/best.pt \
+    --split val \
+    --batch-size 32
+
+# ------------------------------------------------------------------------------
+# BLOCO 4 — BC-05 CompactCNN + LSTM (T=8: seeds 42, 123 e 2026)
+# ------------------------------------------------------------------------------
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc05_lstm_t8_seed42.json \
+    --run-id bc05_lstm_t8_seed42
+
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc05_lstm_t8_seed123.json \
+    --run-id bc05_lstm_t8_seed123
+
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc05_lstm_t8_seed2026.json \
+    --run-id bc05_lstm_t8_seed2026
+
+.venv/bin/python scripts/benchmark_bc_inference.py \
+    --checkpoint models/behavioral_cloning/BC-05/bc05_lstm_t8_seed42/best.pt \
+    --warmup 30 \
+    --iterations 200 \
+    --out-json experiments/behavioral_cloning/BC-05/inference_benchmark.json \
+    --out-md experiments/behavioral_cloning/BC-05/inference_benchmark.md
+
+# ------------------------------------------------------------------------------
+# BLOCO 5 — BC-02 ResNet18 (T=1, IMAGENET1K_V1, partial_finetune: seeds 42, 123 e 2026)
+# ------------------------------------------------------------------------------
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc02_resnet18_seed42.json \
+    --run-id bc02_resnet18_seed42
+
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc02_resnet18_seed123.json \
+    --run-id bc02_resnet18_seed123
+
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc02_resnet18_seed2026.json \
+    --run-id bc02_resnet18_seed2026
+
+.venv/bin/python scripts/benchmark_bc_inference.py \
+    --checkpoint models/behavioral_cloning/BC-02/bc02_resnet18_seed42/best.pt \
+    --warmup 30 \
+    --iterations 200 \
+    --out-json experiments/behavioral_cloning/BC-02/inference_benchmark.json \
+    --out-md experiments/behavioral_cloning/BC-02/inference_benchmark.md
+
+# ------------------------------------------------------------------------------
+# BLOCO 6 — BC-03 MobileNetV3-Small (T=1, IMAGENET1K_V1, partial_finetune: seeds 42, 123 e 2026)
+# ------------------------------------------------------------------------------
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc03_mobilenetv3_seed42.json \
+    --run-id bc03_mobilenetv3_seed42
+
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc03_mobilenetv3_seed123.json \
+    --run-id bc03_mobilenetv3_seed123
+
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc03_mobilenetv3_seed2026.json \
+    --run-id bc03_mobilenetv3_seed2026
+
+.venv/bin/python scripts/benchmark_bc_inference.py \
+    --checkpoint models/behavioral_cloning/BC-03/bc03_mobilenetv3_seed42/best.pt \
+    --warmup 30 \
+    --iterations 200 \
+    --out-json experiments/behavioral_cloning/BC-03/inference_benchmark.json \
+    --out-md experiments/behavioral_cloning/BC-03/inference_benchmark.md
+
+# ------------------------------------------------------------------------------
+# BLOCO 7 — Avaliacao isolada e retomada segura de treinamentos interrompidos
+# ------------------------------------------------------------------------------
+# Exemplo de retomada a partir de last.pt (ajuste --config e --resume conforme a run):
+# .venv/bin/python scripts/train_bc.py \
+#     --config configs/bc/bc04_gru_t8_seed42.json \
+#     --resume models/behavioral_cloning/BC-04/bc04_gru_t8_seed42/last.pt
+#
+# .venv/bin/python scripts/train_bc.py \
+#     --config configs/bc/bc05_lstm_t8_seed42.json \
+#     --resume models/behavioral_cloning/BC-05/bc05_lstm_t8_seed42/last.pt
+#
+# .venv/bin/python scripts/train_bc.py \
+#     --config configs/bc/bc02_resnet18_seed42.json \
+#     --resume models/behavioral_cloning/BC-02/bc02_resnet18_seed42/last.pt
+#
+# .venv/bin/python scripts/train_bc.py \
+#     --config configs/bc/bc03_mobilenetv3_seed42.json \
+#     --resume models/behavioral_cloning/BC-03/bc03_mobilenetv3_seed42/last.pt
+
+# Inspecionar status de todas as execucoes BC-02..BC-05:
+.venv/bin/python -c "import glob, json; [print(f\"{d.get('experiment_id','?'):<6} {d['run_id']:<28} status={d['status']:<12} promotable={str(d['promotable']):<5}\") for p in sorted(glob.glob('experiments/behavioral_cloning/BC-0[2-5]/*/run_state.json')) for d in [json.load(open(p))]]"
+
+# ------------------------------------------------------------------------------
+# BLOCO 8 — Consolidacao comparativa entre arquiteturas (BC-01..BC-05 + BC-00)
+#           Gera relatorios MD/TXT/JSON, tabelas CSV e graficos SVG (incluindo
+#           alinhamento exato nos 595 targets comuns T=8 e intervalos reais).
+# ------------------------------------------------------------------------------
+.venv/bin/python scripts/compare_bc_architectures.py \
+    --snapshot-dir data/bc_snapshots/bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2 \
+    --sessions-root data/sessions \
+    --experiments-root experiments/behavioral_cloning \
+    --models-root models/behavioral_cloning \
+    --output-dir experiments/behavioral_cloning/architecture_comparison \
+    --split val \
+    --export-md docs/behavioral_cloning/architecture_comparison_results.md
+
+# Exibir relatorios finais consolidados no terminal:
+cat experiments/behavioral_cloning/architecture_comparison/architecture_comparison_report.md
+ls -la experiments/behavioral_cloning/architecture_comparison/plots/
+
+
+# ==============================================================================
+# K. E05-I6.1 — BC-01 V4: ACTIVITY-WEIGHTED & AXIS-WEIGHTED BEHAVIORAL CLONING
+# ==============================================================================
+# Arquitetura fixa: CompactCNN original (879.844 params, T=1, 224x126 @ 20 Hz)
+# Snapshot V3 oficial: data/bc_snapshots/bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2
+# Seed fixa: 42 (nova inicializacao do zero; NAO usar checkpoint da V3)
+# Selecao oficial de best.pt / scheduler / early stopping: val_loss NAO ponderada
+# Checkpoints diagnosticos separados (NAO auto-selecionados):
+#   diagnostic_best_weighted_loss.pt e diagnostic_best_active_mae.pt
+# Holdouts `test` e `ood` permanecem bloqueados ate a E05-I7.
+# NUNCA execute dois treinamentos simultaneos na GPU RTX 4060.
+# ==============================================================================
+
+# 1. Verificar integridade do snapshot V3
+.venv/bin/python scripts/prepare_bc_dataset.py \
+    --verify-only data/bc_snapshots/bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2
+
+# 2. Executar BC-01 V4-A — Activity-Weighted (axis=[1,1,1,1], active=3.0, neutral=1.0, seed 42)
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v4a_activity_seed42.json \
+    --run-id bc01_v4a_activity_seed42
+
+# 3. Executar BC-01 V4-B — Axis-Weighted (axis=[1,1,2,2], active=1.0, neutral=1.0, seed 42)
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v4b_axis_seed42.json \
+    --run-id bc01_v4b_axis_seed42
+
+# 4. Executar BC-01 V4-C — Combined-Weighted (axis=[1,1,2,2], active=3.0, neutral=1.0, seed 42)
+.venv/bin/python scripts/train_bc.py \
+    --config configs/bc/bc01_v4c_combined_seed42.json \
+    --run-id bc01_v4c_combined_seed42
+
+# 5. Avaliacao isolada dos checkpoints oficiais best.pt (metricas auditadas v2.0)
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v4a_activity_seed42/best.pt \
+    --split val
+
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v4b_axis_seed42/best.pt \
+    --split val
+
+.venv/bin/python scripts/evaluate_bc.py \
+    --checkpoint models/behavioral_cloning/BC-01/bc01_v4c_combined_seed42/best.pt \
+    --split val
+
+# [Opcional] Avaliar checkpoints diagnosticos em pastas separadas (sem sobrescrever best.pt):
+# .venv/bin/python scripts/evaluate_bc.py \
+#     --checkpoint models/behavioral_cloning/BC-01/bc01_v4c_combined_seed42/diagnostic_best_active_mae.pt \
+#     --split val \
+#     --output-dir experiments/behavioral_cloning/BC-01/bc01_v4c_combined_seed42/eval_diag_active_mae
+
+# 6. Retomar treinamentos V4 interrompidos com seguranca a partir de last.pt
+# .venv/bin/python scripts/train_bc.py \
+#     --config configs/bc/bc01_v4a_activity_seed42.json \
+#     --resume models/behavioral_cloning/BC-01/bc01_v4a_activity_seed42/last.pt
+#
+# .venv/bin/python scripts/train_bc.py \
+#     --config configs/bc/bc01_v4b_axis_seed42.json \
+#     --resume models/behavioral_cloning/BC-01/bc01_v4b_axis_seed42/last.pt
+#
+# .venv/bin/python scripts/train_bc.py \
+#     --config configs/bc/bc01_v4c_combined_seed42.json \
+#     --resume models/behavioral_cloning/BC-01/bc01_v4c_combined_seed42/last.pt
+
+# 7. Consolidar e comparar BC-01 V3 vs V4-A vs V4-B vs V4-C (N=602 completo + N=595 alinhado, metricas v2.0)
+.venv/bin/python scripts/compare_bc01_v4.py \
+    --snapshot-dir data/bc_snapshots/bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2 \
+    --sessions-root data/sessions \
+    --experiments-dir experiments/behavioral_cloning/BC-01 \
+    --models-dir models/behavioral_cloning/BC-01 \
+    --output-dir experiments/behavioral_cloning/BC-01/comparison_v3_vs_v4 \
+    --split val \
+    --export-md docs/behavioral_cloning/bc01_v4_loss_comparison_results.md
+
+# 8. Exibir relatorio comparativo V3 vs V4 no terminal
+cat experiments/behavioral_cloning/BC-01/comparison_v3_vs_v4/bc01_v3_vs_v4_comparison.md
+
+# L. E05-I6.2 — BC-01 V5 (seed 42). Executar a partir da raiz, um treino por vez.
+.venv/bin/python scripts/prepare_bc_dataset.py --verify-only data/bc_snapshots/bc01_freestyle_first_v3_20hz_224x126_98a1269bd5b2 --verify-full-mp4-sha256
+
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v5a_scale_seed42.json --run-id bc01_v5a_scale_seed42
+.venv/bin/python scripts/train_bc.py --config configs/bc/bc01_v5b_tanh_seed42.json --run-id bc01_v5b_tanh_seed42
+
+# Reavaliação histórica do best.pt (também executada ao concluir cada treino).
+.venv/bin/python scripts/evaluate_bc.py --checkpoint models/behavioral_cloning/BC-01/bc01_v5a_scale_seed42/best.pt --split val
+.venv/bin/python scripts/evaluate_bc.py --checkpoint models/behavioral_cloning/BC-01/bc01_v5b_tanh_seed42/best.pt --split val
+
+# Avaliação das duas sessões complementares + consolidação V3/V4/V5 (602 e 595 históricos).
+.venv/bin/python scripts/compare_bc01_v5.py --device cuda
+
+# Resultado: experiments/behavioral_cloning/BC-01/comparison_v3_vs_v5/comparison.md

@@ -26,7 +26,7 @@
 
 **NeuroPilot** is an applied research and engineering project aimed at training a vision-based neural agent to pilot a quadcopter inside an FPV (First-Person View) drone simulator using human flight demonstrations. The primary milestone is closed-loop autonomous flight directly inside the target simulator—starting with supervised **Behavioral Cloning (BC)** from synchronized visual observations and four-axis control commands (`throttle`, `yaw`, `pitch`, `roll`), with **Reinforcement Learning (RL)** and cross-simulator transfer planned as subsequent research phases.
 
-> **Current Project Status:** Stages **E01 through E04 are complete**. The project provides validated virtual controller actuation, deterministic 60 FPS video + 120 Hz controller data acquisition, strict causal synchronization, technical/semantic validation, and the full **Dataset Explorer** web platform with physical curation and performance optimizations. **No neural network has been trained yet, and autonomous flight is not yet implemented**—Behavioral Cloning (Stage E05) is the next phase.
+> **Current Project Status:** Stages **E01 through E04 are complete**. In **Stage E05 (Behavioral Cloning)**, the offline experimental investigation (`E05-I1` through `E05-I6.2` across 5 architectures, dataset expansions V0→V3, weighted losses V4, and action normalization V5) is **complete and independently audited**, while the protected final holdout evaluation (**`E05-I7`** on locked `test`/`ood` splits) and **Stage E06 (Autonomous Pilot)** remain pending. **No model has proven closed-loop autonomous flight capability yet**—all Stage E05 results are offline open-loop imitation metrics.
 
 ---
 
@@ -54,6 +54,7 @@ NeuroPilot addresses these foundational robotics and data-engineering requiremen
 | **Dataset Explorer** | Local FastAPI + React/TypeScript web application for session catalog browsing, live recording management, synchronized frame-by-frame & continuous replay, 4-axis interactive timeline, dataset analytics, and recoverable trash. |
 | **Physical Curation** | Frame-accurate destructive trimming (schema `1.5`) with atomic directory exchange (`renameat2`), full provenance tracking (`edit_manifest.json`), boundary state preservation, and segment-safe training iterators. |
 | **Performance Engineering** | Multi-threaded `ffprobe` PTS extraction (`-threads 0`), non-blocking published-verdict catalog inspection, and lock-free read paths reducing catalog latency from 161 s to 0.02 s. |
+| **Behavioral Cloning (E05)** | Frozen session-split snapshots (`V0`, `V2.1`, `V3` @ `20 Hz`, `224×126`), 5 neural architectures (`CompactCNN`, `ResNet18BC`, `MobileNetV3SmallBC`, `CompactCNNGRU`, `CompactCNNLSTM`), statistical baselines (`BC-00`), audited v2.0/v2.1 offline metrics (regression, activity, temporal episodes, scale-consistent overfitting), and formal physical inference contract. |
 
 ---
 
@@ -209,7 +210,8 @@ Benchmarked on the same machine using temporary copies of the real dataset (`Tes
 | **Data & Storage** | Apache Parquet (`pyarrow` 18.1.0), JSON Lines, SHA-256 content digests, `renameat2` / `flock` |
 | **Explorer Backend** | FastAPI 0.168, Starlette 1.10, Uvicorn 0.56, Pydantic 2.14 |
 | **Explorer Frontend** | React 19, TypeScript 7.0, Vite 8.4, Tailwind CSS 4.3 |
-| **Testing & QA** | Python `unittest` (253 tests), Vitest 5.1 (15 unit tests), Playwright 1.66 (end-to-end browser tests) |
+| **ML / Behavioral Cloning** | PyTorch 2.14 (`CUDA 12.6`, AMP FP16), Torchvision, NumPy, Pillow, SVG diagnostics |
+| **Testing & QA** | Python `unittest` (329 tests: Recorder, Explorer, Behavioral Cloning), Vitest 5.1 (15 unit tests), Playwright 1.66 (end-to-end browser tests) |
 
 ---
 
@@ -218,27 +220,33 @@ Benchmarked on the same machine using temporary copies of the real dataset (`Tes
 ```text
 NeuroPilot/
 ├── configs/
+│   ├── bc/                           # Official BC snapshot & training configs (V0..V5, BC-01..BC-05)
 │   └── recorder_default.json         # Default capture, encoder, and controller config
 ├── docs/
 │   ├── assets/                       # README screenshots and walkthrough GIF
+│   ├── behavioral_cloning/           # BC protocols, V5 results, inference contract, experiment inventory
 │   ├── auditoria_e4_i4.md            # Independent E4-I4 curation audit report
 │   ├── data_recorder_validation.md   # Stage E03 real simulator validation report
 │   ├── dataset_explorer_plan.md      # Stage E04 architecture and UX plan
 │   ├── environment_audit.md          # Stage E01 hardware/OS audit
 │   ├── explorer_performance_report.md# Stage E04 performance profiling & benchmarks
 │   └── virtual_controller_validation.md # Stage E02 virtual controller proof
+├── experiments/behavioral_cloning/   # Consolidated BC reports, compact histories & aggregate SVG plots
 ├── frontend/
 │   ├── e2e/                          # Playwright end-to-end test suite & fixtures
 │   └── src/                          # React + TypeScript UI (Catalog, Replay, Timeline, Analytics, Curation)
 ├── scripts/
 │   ├── dataset_explorer.py           # Official loopback launcher for Dataset Explorer (127.0.0.1:8765)
 │   ├── record_session.py             # CLI entry point for recording, validation, and reports
-│   └── ...                           # Diagnostic and virtual controller test scripts
+│   ├── train_bc.py                   # Verified Behavioral Cloning trainer (BC-01..BC-05)
+│   ├── eval_bc01.py                  # Offline BC evaluation & diagnostics pipeline
+│   └── ...                           # Snapshot builder, comparators, benchmarks, virtual controller tests
 ├── src/neuropilot/
+│   ├── bc/                           # Behavioral Cloning snapshots, models, training, evaluation & plots
 │   ├── explorer/                     # FastAPI routes, catalog, replay, timeline, analytics, curation jobs
 │   ├── recorder/                     # Video/controller capture, causal sync, Parquet I/O, validator, editing
 │   └── virtual_controller.py         # uinput 4-axis virtual controller with watchdog & safe stop
-├── tests/                            # Python unit & integration tests (recorder + explorer)
+├── tests/                            # Python unit & integration tests (recorder, explorer, bc)
 ├── DATASET.md                        # Formal hybrid dataset contract (schemas 1.0 - 1.5)
 ├── ROADMAP.md                        # Stage-gated research roadmap
 └── SPEC.md                           # Official project specification and governance
@@ -297,8 +305,16 @@ Open **http://127.0.0.1:8765/** in a local browser. Press `Ctrl+C` to shut down 
 ### Running the Test Suites
 
 ```bash
-# Python unit and integration tests
-.venv/bin/python -B -W error::ResourceWarning -m unittest discover -s tests -p 'test_*.py' -v
+# Behavioral Cloning test suite
+PYTHONPATH="$PWD/src" .venv/bin/python -B -m unittest discover -s tests/bc -v
+
+# Data Recorder & core tests
+PYTHONPATH="$PWD/src" .venv/bin/python -B -m unittest -v tests/test_*.py
+
+# Dataset Explorer backend tests
+PYTHONPATH="$PWD/src" .venv/bin/python -B -m unittest discover -s tests/explorer -v
+
+# Dependency consistency check
 .venv/bin/python -m pip check
 
 # Frontend unit tests and Playwright E2E tests
@@ -318,15 +334,15 @@ NeuroPilot progresses strictly through evidence-based approval gates defined in 
 | **E02** | Virtual Controller Validation in FPV Simulator (`v0.2.0`) | Completed |
 | **E03** | Synchronized Data Acquisition & Validation (`v0.3.0`) | Completed |
 | **E04** | Dataset Explorer, Physical Curation & Performance Optimization | Completed |
-| **E05** | **Behavioral Cloning** — Session-split supervised CNN baseline & offline evaluation | **Next Stage** |
-| **E06** | **Autonomous Flight** — Closed-loop in-simulator flight evaluation & telemetry logging | Planned |
+| **E05** | **Behavioral Cloning** — Session-split baselines, 5 architectures, V4/V5 studies & audit | **In Progress (`E05-I1`..`I6.2` done; `E05-I7` holdout eval pending)** |
+| **E06** | **Autonomous Flight** — Closed-loop in-simulator flight evaluation & telemetry logging | Pending |
 | **E07+** | **Reinforcement Learning & Evolution** — Human-in-the-loop / DAgger, RL, and optional transfer learning | Planned |
 
 ---
 
 ## Known Limitations
 
-- **No trained model or autonomous flight yet:** All completed work covers actuation validation, data engineering, quality assurance, and curation. Policy training starts in Stage E05.
+- **No proven closed-loop autonomous flight yet:** Stage E05 offline models (`BC-01..BC-05`) are evaluated strictly in open-loop imitation; protected holdout evaluation (`E05-I7`) and closed-loop simulator flight (`E06`) remain pending. Full reproduction of trained weights requires local access to the original flight recordings and model checkpoints not published in Git.
 - **Unmeasured physical display-to-capture latency:** Timestamps reflect software capture (`CLOCK_MONOTONIC`) rather than photon-to-sensor glass latency.
 - **Browser continuous replay callback drops:** In headless Chrome at 60 FPS, `requestVideoFrameCallback` can drop callbacks on jump-heavy previews without ever producing an incorrect image-to-command pairing (0 mismatches observed).
 - **Catalog fast-path trade-off:** The fast catalog check verifies sizes, mtimes, and digests rather than re-hashing video files on every page load; full integrity verification is enforced at publication, curation, and training consumption (`iter_eligible_frames`).
@@ -346,6 +362,9 @@ Repository: [github.com/felipesembay/Neuropilot](https://github.com/felipesembay
 - [SPEC.md](SPEC.md) — Official project specification, scope, and evaluation criteria
 - [ROADMAP.md](ROADMAP.md) — Stage-gated roadmap and approval requirements
 - [DATASET.md](DATASET.md) — Formal hybrid dataset contract (schemas `1.0`–`1.5`)
+- [docs/behavioral_cloning/bc01_v5_results.md](docs/behavioral_cloning/bc01_v5_results.md) — Consolidated BC-01 V5 scientific results (with Rev. `v2.1` overfitting diagnostics)
+- [docs/behavioral_cloning/inference_contract.md](docs/behavioral_cloning/inference_contract.md) — Formal physical command inference contract for Stage E06
+- [docs/behavioral_cloning/experiment_inventory.md](docs/behavioral_cloning/experiment_inventory.md) — Complete inventory of all 20 BC runs, SHA-256 digests, and local vs published artifacts
 - [docs/explorer_performance_report.md](docs/explorer_performance_report.md) — E4-PERF profiling and benchmark report
 - [docs/auditoria_e4_i4.md](docs/auditoria_e4_i4.md) — E4-I4 physical curation and integrity audit
 - [docs/data_recorder_validation.md](docs/data_recorder_validation.md) — E03 simulator acquisition validation

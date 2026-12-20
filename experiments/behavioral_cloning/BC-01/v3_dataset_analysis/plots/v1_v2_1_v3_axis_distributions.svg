@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="580" viewBox="0 0 920 580" style="background:#ffffff;font-family:sans-serif;">
+<text x="460.0" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">Distribuicao dos Comandos (10 Faixas, %) — Treino V1 vs V2.1 vs V3</text>
+<rect x="65" y="58" width="385" height="195" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="257.5" y="50" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">throttle [0, 1]</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.0" opacity="0.9" points="84.2,244.3 122.8,252.7 161.2,252.7 199.8,252.8 238.2,202.6 276.8,143.7 315.2,234.5 353.8,227.5 392.2,239.8 430.8,98.7"/>
+<polyline fill="none" stroke="#ea580c" stroke-width="2.0" opacity="0.9" points="84.2,240.5 122.8,252.5 161.2,252.6 199.8,252.2 238.2,195.9 276.8,144.3 315.2,233.8 353.8,228.6 392.2,235.6 430.8,113.4"/>
+<polyline fill="none" stroke="#059669" stroke-width="2.0" opacity="0.9" points="84.2,235.8 122.8,252.3 161.2,252.3 199.8,252.1 238.2,198.1 276.8,151.8 315.2,236.4 353.8,235.9 392.2,240.8 430.8,93.9"/>
+<text x="65.0" y="268" text-anchor="middle" font-size="10" fill="#475569">0.0</text>
+<text x="257.5" y="268" text-anchor="middle" font-size="10" fill="#475569">0.5</text>
+<text x="450.0" y="268" text-anchor="middle" font-size="10" fill="#475569">1.0</text>
+<text x="59" y="72" text-anchor="end" font-size="10" fill="#475569">48%</text>
+<rect x="495" y="58" width="385" height="195" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="687.5" y="50" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">yaw [-1, 1]</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.0" opacity="0.9" points="514.2,248.8 552.8,249.6 591.2,248.4 629.8,236.9 668.2,133.2 706.8,104.8 745.2,241.9 783.8,245.7 822.2,249.6 860.8,249.2"/>
+<polyline fill="none" stroke="#ea580c" stroke-width="2.0" opacity="0.9" points="514.2,248.3 552.8,250.0 591.2,248.8 629.8,241.2 668.2,138.5 706.8,93.9 745.2,243.1 783.8,246.6 822.2,249.2 860.8,248.3"/>
+<polyline fill="none" stroke="#059669" stroke-width="2.0" opacity="0.9" points="514.2,240.1 552.8,248.8 591.2,243.3 629.8,234.7 668.2,158.2 706.8,102.9 745.2,241.3 783.8,246.0 822.2,249.3 860.8,243.4"/>
+<text x="495.0" y="268" text-anchor="middle" font-size="10" fill="#475569">-1.0</text>
+<text x="687.5" y="268" text-anchor="middle" font-size="10" fill="#475569">0.0</text>
+<text x="880.0" y="268" text-anchor="middle" font-size="10" fill="#475569">1.0</text>
+<text x="489" y="72" text-anchor="end" font-size="10" fill="#475569">57%</text>
+<rect x="65" y="315" width="385" height="195" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="257.5" y="307" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">pitch [-1, 1]</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.0" opacity="0.9" points="84.2,505.6 122.8,509.5 161.2,509.7 199.8,509.6 238.2,507.3 276.8,355.0 315.2,505.1 353.8,506.8 392.2,507.3 430.8,499.0"/>
+<polyline fill="none" stroke="#ea580c" stroke-width="2.0" opacity="0.9" points="84.2,506.8 122.8,509.5 161.2,509.6 199.8,509.5 238.2,507.2 276.8,350.9 315.2,506.1 353.8,507.1 392.2,507.5 430.8,500.8"/>
+<polyline fill="none" stroke="#059669" stroke-width="2.0" opacity="0.9" points="84.2,506.1 122.8,509.6 161.2,509.6 199.8,509.6 238.2,507.0 276.8,352.2 315.2,505.3 353.8,506.9 392.2,507.4 430.8,501.1"/>
+<text x="65.0" y="525" text-anchor="middle" font-size="10" fill="#475569">-1.0</text>
+<text x="257.5" y="525" text-anchor="middle" font-size="10" fill="#475569">0.0</text>
+<text x="450.0" y="525" text-anchor="middle" font-size="10" fill="#475569">1.0</text>
+<text x="59" y="329" text-anchor="end" font-size="10" fill="#475569">99%</text>
+<rect x="495" y="315" width="385" height="195" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="687.5" y="307" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">roll [-1, 1]</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.0" opacity="0.9" points="514.2,506.4 552.8,508.8 591.2,508.9 629.8,507.9 668.2,358.6 706.8,459.8 745.2,506.6 783.8,508.4 822.2,508.9 860.8,507.2"/>
+<polyline fill="none" stroke="#ea580c" stroke-width="2.0" opacity="0.9" points="514.2,507.4 552.8,509.1 591.2,508.9 629.8,508.5 668.2,350.9 706.8,464.1 745.2,507.4 783.8,508.4 822.2,509.0 860.8,507.9"/>
+<polyline fill="none" stroke="#059669" stroke-width="2.0" opacity="0.9" points="514.2,504.6 552.8,509.1 591.2,508.4 629.8,508.3 668.2,357.2 706.8,462.6 745.2,507.9 783.8,508.6 822.2,508.8 860.8,506.1"/>
+<text x="495.0" y="525" text-anchor="middle" font-size="10" fill="#475569">-1.0</text>
+<text x="687.5" y="525" text-anchor="middle" font-size="10" fill="#475569">0.0</text>
+<text x="880.0" y="525" text-anchor="middle" font-size="10" fill="#475569">1.0</text>
+<text x="489" y="329" text-anchor="end" font-size="10" fill="#475569">84%</text>
+<line x1="65" y1="556" x2="85" y2="556" stroke="#2563eb" stroke-width="2.5"/>
+<text x="91" y="560" font-size="12" fill="#1e293b">V1 Train</text>
+<line x1="205" y1="556" x2="225" y2="556" stroke="#ea580c" stroke-width="2.5"/>
+<text x="231" y="560" font-size="12" fill="#1e293b">V2.1 Train</text>
+<line x1="345" y1="556" x2="365" y2="556" stroke="#059669" stroke-width="2.5"/>
+<text x="371" y="560" font-size="12" fill="#1e293b">V3 Train</text>
+</svg>

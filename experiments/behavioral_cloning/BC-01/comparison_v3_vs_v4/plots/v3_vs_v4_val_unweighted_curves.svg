@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440" style="background:#ffffff;font-family:sans-serif;">
+<text x="460.0" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">Curvas de Validacao Nao Ponderada (SmoothL1 beta=0.10) — BC-01 V3 vs V4-A/B/C (Seed 42)</text>
+<rect x="80" y="60" width="790" height="290" fill="#f8fafc" stroke="#cbd5e1"/>
+<line x1="80" y1="350.0" x2="870" y2="350.0" stroke="#e2e8f0"/>
+<text x="72" y="354.0" text-anchor="end" font-size="11" fill="#475569">0.000</text>
+<line x1="80" y1="277.5" x2="870" y2="277.5" stroke="#e2e8f0"/>
+<text x="72" y="281.5" text-anchor="end" font-size="11" fill="#475569">0.039</text>
+<line x1="80" y1="205.0" x2="870" y2="205.0" stroke="#e2e8f0"/>
+<text x="72" y="209.0" text-anchor="end" font-size="11" fill="#475569">0.077</text>
+<line x1="80" y1="132.5" x2="870" y2="132.5" stroke="#e2e8f0"/>
+<text x="72" y="136.5" text-anchor="end" font-size="11" fill="#475569">0.116</text>
+<line x1="80" y1="60.0" x2="870" y2="60.0" stroke="#e2e8f0"/>
+<text x="72" y="64.0" text-anchor="end" font-size="11" fill="#475569">0.154</text>
+<polyline fill="none" stroke="#64748b" stroke-width="2.2" opacity="0.9" points="80.0,172.9 129.4,165.1 178.8,153.8 228.1,169.7 277.5,163.0 326.9,169.8 376.2,167.9 425.6,166.6 475.0,159.9 524.4,160.9 573.8,153.0 623.1,150.2 672.5,148.1 721.9,149.2 771.2,145.2 820.6,141.9"/>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.2" opacity="0.9" points="80.0,158.9 129.4,163.3 178.8,144.0 228.1,153.6 277.5,145.9 326.9,143.5 376.2,139.9 425.6,133.2 475.0,123.9 524.4,124.6 573.8,113.9 623.1,118.2 672.5,109.8 721.9,118.7 771.2,116.3 820.6,115.0 870.0,106.4"/>
+<polyline fill="none" stroke="#ea580c" stroke-width="2.2" opacity="0.9" points="80.0,168.7 129.4,163.0 178.8,157.8 228.1,161.3 277.5,154.5 326.9,162.0 376.2,153.1 425.6,144.7 475.0,143.4 524.4,139.8 573.8,132.7 623.1,135.2 672.5,128.0 721.9,135.3 771.2,127.5 820.6,124.4"/>
+<polyline fill="none" stroke="#059669" stroke-width="2.2" opacity="0.9" points="80.0,160.9 129.4,161.4 178.8,143.5 228.1,150.9 277.5,134.0 326.9,138.0 376.2,105.2 425.6,107.6 475.0,113.4 524.4,110.4 573.8,98.1 623.1,106.5 672.5,98.4 721.9,101.8 771.2,97.8 820.6,99.0 870.0,91.1"/>
+<text x="80" y="368" font-size="11" fill="#475569">Epoch 1</text>
+<text x="870" y="368" text-anchor="end" font-size="11" fill="#475569">Epoch 17</text>
+<line x1="80" y1="394" x2="100" y2="394" stroke="#64748b" stroke-width="2.5"/>
+<text x="106" y="398" font-size="12" fill="#1e293b">V3</text>
+<line x1="210" y1="394" x2="230" y2="394" stroke="#2563eb" stroke-width="2.5"/>
+<text x="236" y="398" font-size="12" fill="#1e293b">V4-A</text>
+<line x1="340" y1="394" x2="360" y2="394" stroke="#ea580c" stroke-width="2.5"/>
+<text x="366" y="398" font-size="12" fill="#1e293b">V4-B</text>
+<line x1="470" y1="394" x2="490" y2="394" stroke="#059669" stroke-width="2.5"/>
+<text x="496" y="398" font-size="12" fill="#1e293b">V4-C</text>
+</svg>

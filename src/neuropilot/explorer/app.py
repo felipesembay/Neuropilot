@@ -19,13 +19,19 @@ from .curation_api import register
 from .catalog import discover, lookup
 from .contracts import Details, Session
 from .management import Action, Confirmation, Management, conflict
+from .pilot_api import PilotManager, register_pilot_routes
 from .recording import PROJECT, Recorder, Start, Stop, options, preflight
 
 
-def create_app(root: Path | None = None) -> FastAPI:
+def create_app(
+    root: Path | None = None,
+    *,
+    pilot_manager: PilotManager | None = None,
+) -> FastAPI:
     sessions = (root or PROJECT / StorageConfig().sessions_root).absolute()
     storage = Management(sessions)
     recorder = Recorder(storage)
+    pilot = pilot_manager or PilotManager()
     launching = asyncio.Lock()
     token = secrets.token_hex(32)
 
@@ -33,6 +39,7 @@ def create_app(root: Path | None = None) -> FastAPI:
     async def lifespan(app):
         editing.recover(storage.home, sessions)
         yield
+        pilot.shutdown()
         recorder.stop(normal=False)  # encerrar o servidor é interrupção, não fim normal
         if recorder.process:
             await asyncio.to_thread(recorder.process.wait)
@@ -40,6 +47,7 @@ def create_app(root: Path | None = None) -> FastAPI:
     api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     api.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
     api.state.recorder = recorder
+    api.state.pilot = pilot
 
     @api.middleware("http")
     async def local(request: Request, call_next):
@@ -126,8 +134,8 @@ def create_app(root: Path | None = None) -> FastAPI:
 
     @writes.post("/recording/start")
     async def start(request: Start):
-        if launching.locked() or recorder.active_name():
-            conflict("Já existe uma gravação ou verificação em andamento.")
+        if launching.locked() or recorder.active_name() or pilot.is_active():
+            conflict("Já existe uma gravação, verificação ou Shadow Mode em andamento.")
         async with launching:
             storage.check_roots()
             if message := busy():
@@ -144,6 +152,7 @@ def create_app(root: Path | None = None) -> FastAPI:
         return recorder.status()
 
     register(api, writes, storage)
+    register_pilot_routes(api, writes, manager=pilot, recorder_active_fn=recorder.active_name)
     api.include_router(writes)
     api.include_router(router(storage))
     api.include_router(analytics_router(storage))

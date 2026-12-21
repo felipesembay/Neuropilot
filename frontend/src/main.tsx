@@ -1,4 +1,5 @@
 import { Analytics } from "./Analytics"
+import { Pilot } from "./Pilot"
 import { Replay } from "./Replay"
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -189,21 +190,23 @@ function App() {
   useEffect(()=>{const change=()=>setHash(location.hash);window.addEventListener("hashchange",change);return ()=>window.removeEventListener("hashchange",change)},[])
   const replay=/^#replay\/([A-Za-z0-9._-]+)$/.exec(hash)?.[1]
   const analytics=/^#analytics(?:\/([A-Za-z0-9._-]+))?$/.exec(hash)
+  const pilot=/^#pilot(?:\/.*)?$/.test(hash)
   const [revision, refresh] = useState(0)
   const [trash, toggle] = useState(false)
   const source = trash && !analytics ? 'trash' : 'sessions'
-  const result = useResource<Session[]>(replay?null:source, revision)
+  const result = useResource<Session[]>(replay || pilot ? null : source, revision)
   const update = () => refresh(n => n+1)
   return <>
     <header><div className="wrap flex items-center gap-3">
       <Brand/><b>NeuroPilot</b><span className="product">Dataset Explorer</span>
       <Theme/>
+      {!pilot && <a className="watch" href="#pilot">Autonomous Pilot</a>}
       {!analytics && <a className="watch" href="#analytics">Analytics</a>}
-      <button hidden={!!replay || !!analytics} className="flex items-center gap-2" onClick={()=>toggle(!trash)}>
+      <button hidden={!!replay || !!analytics || pilot} className="flex items-center gap-2" onClick={()=>toggle(!trash)}>
         <Icon name={trash?'layers':'trash'} size={16}/>{trash?'Catálogo':'Lixeira'}
       </button>
     </div></header>
-    <main className="wrap">{replay?<Replay key={replay} name={replay} update={update}/>:analytics?<Analytics key={hash} initial={analytics[1]??""} rows={result?.data??[]}/>:<>
+    <main className="wrap">{pilot?<Pilot/>:replay?<Replay key={replay} name={replay} update={update}/>:analytics?<Analytics key={hash} initial={analytics[1]??""} rows={result?.data??[]}/>:<>
       <div className="heading flex flex-wrap gap-3 items-center justify-between">
         <h1>{trash?'Lixeira':'Catálogo de sessões'}</h1>
         <Recording update={update}/>

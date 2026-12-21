@@ -1,0 +1,349 @@
+.pilot-shell {
+  padding: 20px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pilot-safety-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: 2px solid var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.pilot-safety-banner small {
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: 0;
+}
+
+.pilot-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+
+.pilot-tabs button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--secondary);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.pilot-tabs button.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pilot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .pilot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pilot-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pilot-card h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.pilot-card h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--secondary);
+}
+
+.pilot-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pilot-field input,
+.pilot-field select,
+.pilot-field textarea {
+  border: 1px solid var(--border);
+  background: var(--field);
+  border-radius: 8px;
+  padding: 8px 11px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.pilot-monitors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.pilot-monitor-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--field);
+  text-align: left;
+  color: var(--text);
+}
+
+.pilot-monitor-btn.selected {
+  border-color: var(--accent);
+  background: var(--selection);
+}
+
+.pilot-monitor-btn img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #000;
+}
+
+.pilot-btn-primary {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #061414;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.pilot-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pilot-btn-danger {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.pilot-btn-secondary {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--secondary);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.pilot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pilot-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--secondary);
+}
+
+.pilot-pill.ok {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.pilot-pill.warn {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.pilot-pill.err {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.pilot-sticks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.pilot-stick-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+}
+
+.pilot-stick-box svg {
+  width: 140px;
+  height: 140px;
+}
+
+.pilot-axis-row {
+  display: grid;
+  grid-template-columns: 78px 1fr 130px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.pilot-axis-bar {
+  position: relative;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.pilot-marker-human,
+.pilot-marker-ai {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 5px;
+  border-radius: 3px;
+  transform: translateX(-50%);
+}
+
+.pilot-marker-human {
+  background: var(--blue);
+}
+
+.pilot-marker-ai {
+  background: #f59e0b;
+}
+
+.pilot-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+.pilot-kpi {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+}
+
+.pilot-kpi span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pilot-kpi strong {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.pilot-preview-img,
+.pilot-video {
+  width: 100%;
+  max-height: 360px;
+  border-radius: 10px;
+  background: #05080d;
+  border: 1px solid var(--line);
+  object-fit: contain;
+}
+
+.pilot-alert {
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+}
+
+.pilot-alert.error {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.pilot-alert.warning {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.pilot-alert.info {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.pilot-timeline-svg {
+  width: 100%;
+  height: 64px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  cursor: pointer;
+}
+
+.pilot-metrics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.pilot-metrics-table th,
+.pilot-metrics-table td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}

@@ -1,0 +1,135 @@
+# ==============================================================================
+# NeuroPilot — E06-I1 / E06-I2: Comandos Operacionais de Inferência e Shadow Mode
+# ==============================================================================
+# Execute sempre a partir da raiz do repositório NeuroPilot.
+# BANNER OBRIGATÓRIO: SHADOW MODE — NO AUTONOMOUS CONTROL
+# Nenhum comando previsto é enviado ao simulador FPV nesta etapa.
+# ==============================================================================
+
+
+# ------------------------------------------------------------------------------
+# 1. LISTAR CHECKPOINTS OFICIAIS VERIFICADOS
+# ------------------------------------------------------------------------------
+.venv/bin/python scripts/run_shadow.py list-models
+
+
+# ------------------------------------------------------------------------------
+# 2. VALIDAR INTEGRIDADE, CONTRATO FÍSICO E NORMALIZAÇÃO DE UM CHECKPOINT
+# ------------------------------------------------------------------------------
+# Prioritário 1: BC-01 V5-B (seed 42)
+.venv/bin/python scripts/run_shadow.py validate-model --model bc01_v5b_tanh_seed42
+
+# Prioritário 2: BC-01 V3 (seed 42)
+.venv/bin/python scripts/run_shadow.py validate-model --model bc01_v3_full_seed42
+
+# Alternativos: V5-A, V4-C, MobileNetV3
+.venv/bin/python scripts/run_shadow.py validate-model --model bc01_v5a_scale_seed42
+.venv/bin/python scripts/run_shadow.py validate-model --model bc01_v4c_combined_seed42
+.venv/bin/python scripts/run_shadow.py validate-model --model bc03_mobilenetv3_seed42
+
+
+# ------------------------------------------------------------------------------
+# 3. EXECUTAR BENCHMARK CONTROLADO (batch_size=1, FP32 + equivalência FP16 AMP)
+# ------------------------------------------------------------------------------
+.venv/bin/python scripts/run_shadow.py benchmark \
+    --model bc01_v5b_tanh_seed42 \
+    --iterations 200 \
+    --warmup 20 \
+    --compare-fp16
+
+.venv/bin/python scripts/run_shadow.py benchmark \
+    --model bc01_v3_full_seed42 \
+    --iterations 200 \
+    --warmup 20 \
+    --compare-fp16
+
+
+# ------------------------------------------------------------------------------
+# 4. INICIAR SHADOW MODE PELO TERMINAL (SIMULADOR ABERTO NO MAPA FREESTYLE)
+# ------------------------------------------------------------------------------
+# Teste C — Simulador aberto (60 s, BC-01 V5-B)
+.venv/bin/python scripts/run_shadow.py run \
+    --model bc01_v5b_tanh_seed42 \
+    --name shadow_test_c_v5b_60s \
+    --duration 60 \
+    --region 0,0,1920,1080 \
+    --countdown 5
+
+# Teste D — Pilotagem humana completa no Freestyle (180 s, BC-01 V5-B)
+.venv/bin/python scripts/run_shadow.py run \
+    --model bc01_v5b_tanh_seed42 \
+    --name shadow_test_d_freestyle_v5b_180s \
+    --duration 180 \
+    --region 0,0,1920,1080 \
+    --countdown 5
+
+# Teste D comparativo (opcional) — Pilotagem humana no Freestyle (180 s, BC-01 V3)
+.venv/bin/python scripts/run_shadow.py run \
+    --model bc01_v3_full_seed42 \
+    --name shadow_test_d_freestyle_v3_180s \
+    --duration 180 \
+    --region 0,0,1920,1080 \
+    --countdown 5
+
+# Teste F — Sessão prolongada de estabilidade (600 s / 10 min, BC-01 V5-B)
+.venv/bin/python scripts/run_shadow.py run \
+    --model bc01_v5b_tanh_seed42 \
+    --name shadow_test_f_stability_10min \
+    --duration 600 \
+    --region 0,0,1920,1080 \
+    --countdown 5
+
+# Sessão manual (sem limite fixo de tempo; encerrar com Ctrl+C uma vez)
+.venv/bin/python scripts/run_shadow.py run \
+    --model bc01_v5b_tanh_seed42 \
+    --duration 0 \
+    --region 0,0,1920,1080
+
+
+# ------------------------------------------------------------------------------
+# 5. ENCERRAR SESSÃO COM SEGURANÇA
+# ------------------------------------------------------------------------------
+# Pelo terminal: pressione Ctrl+C UMA VEZ (SIGINT) ou envie SIGTERM ao processo.
+# O ShadowModeRunner finalizará a captura, salvará os arquivos Parquet/JSON,
+# gerará quality_report.json, liberará a GPU e removerá o lock automaticamente.
+# Pela interface web: clique em "Encerrar Shadow Mode".
+
+
+# ------------------------------------------------------------------------------
+# 6. CONSULTAR SESSÕES E RELATÓRIOS GRAVADOS (data/shadow_sessions/)
+# ------------------------------------------------------------------------------
+# Listar todas as sessões Shadow Mode
+.venv/bin/python scripts/run_shadow.py report
+
+# Consultar relatório completo de uma sessão específica
+.venv/bin/python scripts/run_shadow.py report shadow_test_c_v5b_60s
+
+
+# ------------------------------------------------------------------------------
+# 7. INICIAR A INTERFACE WEB (DATASET EXPLORER -> ABA "Autonomous Pilot")
+# ------------------------------------------------------------------------------
+# Recompilar o frontend caso haja alterações em frontend/src/
+npm --prefix frontend run build
+
+# Iniciar servidor local (acessar http://127.0.0.1:8765/#pilot)
+.venv/bin/python -B scripts/dataset_explorer.py
+
+
+# ------------------------------------------------------------------------------
+# 8. EXECUTAR SUÍTE DE TESTES AUTOMATIZADOS E VERIFICAÇÕES
+# ------------------------------------------------------------------------------
+# Testes específicos de E06-I1 / E06-I2 (Inferência + Shadow Mode + API)
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/src:$PWD" .venv/bin/python -m unittest discover -s tests/pilot -v
+
+# Testes unitários do frontend (Vitest) e build de produção
+npm --prefix frontend test
+npm --prefix frontend run build
+
+# Regressão completa Python (Behavioral Cloning + Data Recorder + Dataset Explorer)
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/src" .venv/bin/python -m unittest discover -s tests/bc -v
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/src" .venv/bin/python -m unittest discover -s tests/explorer -v
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/src" .venv/bin/python -m unittest discover -s tests -p "test_*.py" -v
+
+# Verificação de dependências e higiene Git
+.venv/bin/pip check
+git diff --check

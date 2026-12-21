@@ -1,0 +1,19 @@
+{
+  "config_version": "1.0",
+  "mode": "shadow_only",
+  "actuation_enabled": false,
+  "shadow_sessions_root": "data/shadow_sessions",
+  "models_root": "models/behavioral_cloning",
+  "experiments_root": "experiments/behavioral_cloning",
+  "controller_config_path": "configs/recorder_default.json",
+  "default_checkpoint_id": "bc01_v5b_tanh_seed42",
+  "device": "auto",
+  "precision": "fp32",
+  "target_hz": 20,
+  "warmup_iterations": 10,
+  "stale_frame_threshold_ms": 150.0,
+  "capture_queue_maxsize": 2,
+  "writer_queue_maxsize": 512,
+  "record_video": true,
+  "ui_preview_hz": 5.0
+}
